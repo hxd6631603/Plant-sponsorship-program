@@ -1,0 +1,3922 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>瑶山灵草认养计划</title>
+  <style>
+    :root {
+      --bg: #f5f1df;
+      --panel: rgba(255, 253, 242, 0.92);
+      --panel-strong: #fff9e7;
+      --text: #223528;
+      --muted: #6d776a;
+      --primary: #3f8f58;
+      --primary-dark: #2f6d45;
+      --accent: #c9903b;
+      --danger: #b4493f;
+      --soil: #b9895f;
+      --grass: #dcecc6;
+      --shadow: 0 18px 50px rgba(55, 73, 48, 0.16);
+      --radius: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(203, 226, 159, 0.75), transparent 28%),
+        radial-gradient(circle at 82% 4%, rgba(239, 205, 137, 0.52), transparent 24%),
+        linear-gradient(145deg, #f8f4df 0%, #eef5df 48%, #f6ead6 100%);
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      border-radius: 999px;
+      padding: 11px 18px;
+      box-shadow: 0 10px 22px rgba(47, 109, 69, 0.22);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 26px rgba(47, 109, 69, 0.27);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    button.secondary {
+      color: var(--primary-dark);
+      background: #eef6df;
+      box-shadow: none;
+      border: 1px solid rgba(63, 143, 88, 0.22);
+    }
+
+    button.danger {
+      background: linear-gradient(135deg, #cf6a5d, var(--danger));
+      box-shadow: 0 10px 22px rgba(180, 73, 63, 0.22);
+    }
+
+    button.ghost {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.7);
+      box-shadow: none;
+      border: 1px solid rgba(80, 103, 78, 0.18);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.52;
+      transform: none;
+      box-shadow: none;
+      filter: grayscale(0.2);
+    }
+
+    .page {
+      width: min(1180px, 100%);
+      margin: 0 auto;
+      padding: 28px;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 34px;
+      border-radius: 34px;
+      background:
+        linear-gradient(135deg, rgba(255, 253, 240, 0.96), rgba(223, 239, 199, 0.9)),
+        radial-gradient(circle at right top, rgba(210, 157, 72, 0.28), transparent 42%);
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: 28px;
+      top: 18px;
+      width: 126px;
+      height: 126px;
+      background: radial-gradient(circle, rgba(120, 156, 75, 0.18), transparent 66%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(32px, 6vw, 58px);
+      letter-spacing: 0.08em;
+      color: #28462c;
+    }
+
+    .hero p {
+      width: min(720px, 100%);
+      margin: 14px 0 0;
+      color: var(--muted);
+      line-height: 1.8;
+      font-size: 16px;
+    }
+
+    .section-title {
+      margin: 28px 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-size: 22px;
+      color: #2a4a31;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .herb-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 18px;
+    }
+
+    .herb-card {
+      overflow: hidden;
+      border-radius: var(--radius);
+      background: var(--panel);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow: 0 14px 38px rgba(54, 77, 48, 0.13);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .herb-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 22px 54px rgba(54, 77, 48, 0.2);
+    }
+
+    .herb-card.adopted {
+      border: 2px solid var(--primary);
+      box-shadow: 0 14px 38px rgba(63, 143, 88, 0.28);
+    }
+
+    .herb-card.locked {
+      opacity: 0.55;
+      filter: grayscale(0.4);
+    }
+
+    .herb-card.locked:hover {
+      transform: none;
+      box-shadow: 0 14px 38px rgba(54, 77, 48, 0.13);
+    }
+
+    .herb-card.locked button {
+      cursor: not-allowed;
+      background: #c9c4b0;
+      color: #8a8678;
+    }
+
+    .adopted-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 2;
+      background: var(--primary);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(63, 143, 88, 0.35);
+    }
+
+    .image-wrap {
+      position: relative;
+      height: 150px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #d7e9bf, #f1d7a3);
+    }
+
+    .image-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: saturate(0.9) contrast(0.96);
+    }
+
+    .herb-card[data-herb-id="rushanhu"] .image-wrap img {
+      object-position: 28% center;
+    }
+
+    .image-fallback {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 18px;
+      color: rgba(39, 65, 36, 0.76);
+      background:
+        radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.54), transparent 28%),
+        linear-gradient(135deg, #d8eac4, #efd7a0);
+      font-weight: 700;
+    }
+
+    .card-body {
+      padding: 18px;
+    }
+
+    .card-body h3 {
+      margin: 0;
+      font-size: 20px;
+      color: #24472d;
+    }
+
+    .alias {
+      margin: 4px 0 10px;
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .feature {
+      min-height: 46px;
+      margin: 0 0 10px;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 14px;
+    }
+
+    .efficacy {
+      margin: 0 0 10px;
+      color: #5a6b55;
+      line-height: 1.55;
+      font-size: 12.5px;
+      padding: 8px 10px;
+      background: rgba(63, 143, 88, 0.06);
+      border-radius: 10px;
+      border-left: 3px solid var(--primary);
+    }
+
+    .stars {
+      display: flex;
+      gap: 2px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+
+    .stars .star {
+      color: #d4a017;
+      font-size: 14px;
+    }
+
+    .stars .star.empty {
+      color: #d5d0c0;
+    }
+
+    .stars .label {
+      margin-left: 6px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat {
+      padding: 9px 10px;
+      border-radius: 14px;
+      background: rgba(242, 238, 211, 0.74);
+      color: #43513f;
+      font-size: 13px;
+    }
+
+    .stat strong {
+      display: block;
+      color: #273f2a;
+      font-size: 16px;
+      margin-top: 2px;
+    }
+
+    .plant-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .plant-card {
+      border-radius: 30px;
+      background: var(--panel);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+
+    .plant-header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: start;
+      margin-bottom: 14px;
+    }
+
+    .plant-header h1 {
+      margin: 0 0 6px;
+      font-size: clamp(28px, 5vw, 44px);
+      color: #28442e;
+    }
+
+    .plant-header p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .stage-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 160px;
+      padding: 12px 16px;
+      border-radius: 999px;
+      background: #ecf4d8;
+      color: #2f6138;
+      font-weight: 800;
+      border: 1px solid rgba(63, 143, 88, 0.16);
+    }
+
+    .canvas-shell {
+      position: relative;
+      overflow: hidden;
+      border-radius: 28px;
+      border: 1px solid rgba(104, 130, 85, 0.18);
+      background: #e9f1d9;
+    }
+
+    #plantCanvas {
+      display: block;
+      width: 100%;
+      height: 460px;
+    }
+
+    .mature-banner {
+      position: absolute;
+      left: 50%;
+      top: 18px;
+      transform: translateX(-50%);
+      padding: 10px 18px;
+      border-radius: 999px;
+      color: #7a3b00;
+      background: rgba(255, 236, 166, 0.94);
+      border: 1px solid rgba(203, 144, 59, 0.35);
+      font-weight: 900;
+      box-shadow: 0 12px 25px rgba(145, 96, 23, 0.14);
+      animation: bannerPulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes bannerPulse {
+      0%, 100% { transform: translateX(-50%) scale(1); }
+      50% { transform: translateX(-50%) scale(1.04); }
+    }
+
+    .control-panel {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    .panel-box {
+      padding: 18px;
+      border-radius: 22px;
+      background: rgba(255, 252, 236, 0.8);
+      border: 1px solid rgba(112, 139, 92, 0.13);
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: #3b4c38;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .progress {
+      height: 18px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #e1d9b9;
+      box-shadow: inset 0 2px 5px rgba(72, 58, 32, 0.14);
+    }
+
+    .progress span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #73bf70, #e3b44b);
+      transition: width 0.3s ease;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .stage-browser {
+      display: grid;
+      gap: 12px;
+    }
+
+    .stage-controls {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 12px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+    }
+
+    .stage-buttons {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 6px;
+    }
+
+    .stage-btn {
+      padding: 8px 0;
+      border-radius: 12px;
+      color: #38503a;
+      background: #edf2da;
+      box-shadow: none;
+    }
+
+    .stage-btn.active {
+      color: #fff;
+      background: linear-gradient(135deg, #5da868, #2f6d45);
+    }
+
+    .tiny {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .gallery-list {
+      display: grid;
+      gap: 22px;
+    }
+
+    .gallery-card {
+      padding: 18px;
+      border-radius: 26px;
+      background: var(--panel);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow: 0 14px 38px rgba(54, 77, 48, 0.13);
+    }
+
+    .gallery-card h3 {
+      margin: 0 0 4px;
+      color: #28442e;
+      font-size: 22px;
+    }
+
+    .stage-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    .stage-preview {
+      overflow: hidden;
+      border-radius: 18px;
+      background: rgba(255, 252, 236, 0.86);
+      border: 1px solid rgba(112, 139, 92, 0.13);
+    }
+
+    .stage-preview canvas {
+      display: block;
+      width: 100%;
+      height: 220px;
+    }
+
+    .stage-caption {
+      padding: 8px 10px 10px;
+      text-align: center;
+      color: #40513d;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    @media (max-width: 760px) {
+      .page {
+        padding: 16px;
+      }
+
+      .hero {
+        padding: 24px;
+        border-radius: 26px;
+      }
+
+      .herb-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .plant-card {
+        padding: 16px;
+        border-radius: 24px;
+      }
+
+      .plant-header {
+        grid-template-columns: 1fr;
+      }
+
+      .stage-pill {
+        width: 100%;
+      }
+
+      #plantCanvas {
+        height: 330px;
+      }
+
+      .control-panel {
+        grid-template-columns: 1fr;
+      }
+
+      .actions {
+        grid-template-columns: 1fr;
+      }
+
+      .stage-buttons {
+        grid-template-columns: repeat(5, 1fr);
+      }
+
+      .stage-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .topbar button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main id="app"></main>
+
+  <script>
+    const STORAGE_KEY = "lingcao-planting-simulator-v1";
+    const MAX_GROWTH = 100;
+    function getGrowthPerAction(herb) {
+      return herb.difficulty;
+    }
+    const MAX_STAGE = 9;
+    const STAGE_NAMES = ["种子期", "初芽期", "展芽期", "幼苗期", "抽枝期", "成长期", "茂盛初期", "茂盛期", "花果初期", "完全成熟"];
+
+    const HERBS = [
+      {
+        id: "rushanhu",
+        name: "入山虎",
+        alias: "两面针",
+        featureText: "茎枝生弯钩锐刺 + 羽状复叶",
+        imageUrl: "assets/herbs/rushanhu.jpeg",
+        efficacy: "清热解毒、消炎止痛、活血散瘀。用治风湿痹痛、坐骨神经痛、胃痛、牙痛、咽喉肿痛、跌打损伤。",
+        difficulty: 3,
+        totalDays: 300,
+        colors: { stem: "#6b4a2f", leaf: "#477f44", leaf2: "#6ea35c", fruit: "#4c2e29", accent: "#d18c43", flower: "#a85b78" },
+        growthType: "shrub",
+        leafType: "pinnate",
+        uniqueFeature: "hookThorn"
+      },
+      {
+        id: "baijiuniu",
+        name: "白九牛",
+        alias: "野木瓜",
+        featureText: "掌状复叶（5~7片） + 攀援藤本形态",
+        imageUrl: "assets/herbs/baijiuniu.jpeg",
+        efficacy: "泻热除邪、清热解毒、强心镇痛、利水。用治急慢性肾炎、风湿骨痛、三叉神经痛、跌打损伤、乳腺增生。",
+        difficulty: 4,
+        totalDays: 400,
+        colors: { stem: "#6b5b35", leaf: "#4d8c48", leaf2: "#79ad62", fruit: "#c89045", accent: "#91b56a", flower: "#efe4b2" },
+        growthType: "vine",
+        leafType: "palmateCompound",
+        uniqueFeature: "climbingPalmate"
+      },
+      {
+        id: "dahongzuan",
+        name: "大红钻",
+        alias: "地血香",
+        featureText: "老茎栓皮层纵裂 + 红色聚合果",
+        imageUrl: "assets/herbs/dahongzuan.jpeg",
+        efficacy: "祛风除湿、理气止痛、活血消肿。用治半身不遂、手脚麻木、腰肌劳损、风湿性关节炎、产后风瘫、胃痛、跌打损伤。",
+        difficulty: 5,
+        totalDays: 500,
+        colors: { stem: "#7a4f35", leaf: "#3f7b46", leaf2: "#6fa15b", fruit: "#c8322d", accent: "#8a5c3d", flower: "#d94b4b" },
+        growthType: "upright",
+        leafType: "ovate",
+        uniqueFeature: "redAggregateFruit"
+      },
+      {
+        id: "binlangzuan",
+        name: "槟榔钻",
+        alias: "大血藤",
+        featureText: "三出复叶 + 红色汁液渗出特征",
+        imageUrl: "assets/herbs/binlangzuan.jpeg",
+        efficacy: "败毒消痈、活血止痛、祛风湿。用治风湿骨痛、月经不调、消化不良、产后风、阑尾炎。",
+        difficulty: 3,
+        totalDays: 300,
+        colors: { stem: "#765134", leaf: "#4a8b4f", leaf2: "#6eaa62", fruit: "#be2f28", accent: "#d54539", flower: "#dd6a58" },
+        growthType: "vine",
+        leafType: "trifoliate",
+        uniqueFeature: "redSap"
+      },
+      {
+        id: "niudali",
+        name: "牛大力",
+        alias: "美丽鸡血藤",
+        featureText: "蝶形紫色花 + 藤本",
+        imageUrl: "assets/herbs/niudali.jpeg",
+        efficacy: "补虚润肺、强筋活络、健脾化湿。用治体虚乏力、慢性支气管炎、风湿骨痛、腰肌劳损。",
+        difficulty: 2,
+        totalDays: 200,
+        colors: { stem: "#6e5b35", leaf: "#438448", leaf2: "#72ad63", fruit: "#7b3f92", accent: "#8c5fb5", flower: "#8f48b4" },
+        growthType: "vine",
+        leafType: "ovate",
+        uniqueFeature: "purpleButterflyFlower"
+      },
+      {
+        id: "wuzhaofeng",
+        name: "五爪风",
+        alias: "五指毛桃",
+        featureText: "五指掌状裂叶",
+        imageUrl: "assets/herbs/wuzhaofeng.jpeg",
+        efficacy: "祛风利湿、舒筋活络、补脾益肺。用治体虚、慢性肝炎、慢性支气管炎、产后乳汁不足、风湿关节痛。",
+        difficulty: 2,
+        totalDays: 200,
+        colors: { stem: "#745738", leaf: "#4f8d48", leaf2: "#7fab61", fruit: "#d0a04a", accent: "#7b9e4d", flower: "#f1d58b" },
+        growthType: "shrub",
+        leafType: "fiveLobed",
+        uniqueFeature: "fiveFingerLeaf"
+      },
+      {
+        id: "shuangouzuan",
+        name: "双钩钻",
+        alias: "钩藤",
+        featureText: "茎生双钩 + 卵形叶",
+        imageUrl: "assets/herbs/shuangouzuan.jpeg",
+        efficacy: "祛风镇静、降压消炎。用治高血压、小儿惊风、神经衰弱、风湿骨痛、产后风。",
+        difficulty: 3,
+        totalDays: 300,
+        colors: { stem: "#6a5637", leaf: "#4d894b", leaf2: "#75a65e", fruit: "#b4894f", accent: "#b46f38", flower: "#e1c985" },
+        growthType: "vine",
+        leafType: "ovate",
+        uniqueFeature: "doubleHook"
+      },
+      {
+        id: "jingufeng",
+        name: "金骨风",
+        alias: "算盘子",
+        featureText: "扁球状蒴果如算盘珠",
+        imageUrl: "assets/herbs/jingufeng.jpeg",
+        efficacy: "清热除湿、解毒利咽、行气活血。用治感冒、肠炎、痢疾、肝炎、咽喉肿痛、月经不调、毒蛇咬伤。",
+        difficulty: 1,
+        totalDays: 100,
+        colors: { stem: "#76593a", leaf: "#426f41", leaf2: "#6e9357", fruit: "#d6a342", accent: "#b9852f", flower: "#f0c96e" },
+        growthType: "shrub",
+        leafType: "elliptic",
+        uniqueFeature: "abacusCapsule"
+      },
+      {
+        id: "jiulongzuan",
+        name: "九龙钻",
+        alias: "龙须藤",
+        featureText: "叶先端二裂如羊蹄叉",
+        imageUrl: "assets/herbs/jiulongzuan.jpeg",
+        efficacy: "舒筋活络、活血散瘀、祛风止痛、健脾胃。用治风湿痹痛、胃及十二指肠溃疡、月经不调、跌打肿痛。",
+        difficulty: 4,
+        totalDays: 400,
+        colors: { stem: "#635032", leaf: "#3f7f4b", leaf2: "#6ba15d", fruit: "#9a7d3b", accent: "#9e8d58", flower: "#e7d9a2" },
+        growthType: "vine",
+        leafType: "hoofSplit",
+        uniqueFeature: "hoofSplitLeaf"
+      },
+      {
+        id: "shanzhuyao",
+        name: "山猪药",
+        alias: "走马胎",
+        featureText: "大如手掌的叶片 + 红色果实",
+        imageUrl: "assets/herbs/shanzhuyao.jpeg",
+        efficacy: "祛风湿、壮筋骨、活血祛瘀、化毒生肌。用治风湿关节炎、跌打损伤、产后血瘀、月经不调、贫血。",
+        difficulty: 4,
+        totalDays: 400,
+        colors: { stem: "#695339", leaf: "#447b45", leaf2: "#719b5f", fruit: "#c9322d", accent: "#a64638", flower: "#e06a57" },
+        growthType: "upright",
+        leafType: "largePalm",
+        uniqueFeature: "largeLeafRedFruit"
+      }
+    ];
+
+    const app = document.getElementById("app");
+    let state = loadState();
+    let currentView = "catalog";
+    let currentHerbId = null;
+    let currentPreviewStage = 0;
+    let activeParticles = [];
+    let matureAnimation = null;
+
+    function createInitialHerbState() {
+      return {
+        growth: 0,
+        maxUnlockedStage: 0,
+        lastWaterDate: "",
+        lastFertilizeDate: "",
+        matureCelebrated: false
+      };
+    }
+
+    function createInitialState() {
+      const herbs = {};
+      HERBS.forEach(herb => {
+        herbs[herb.id] = createInitialHerbState();
+      });
+      return { selectedHerbId: null, adoptedHerbId: null, herbs };
+    }
+
+    function loadState() {
+      const initial = createInitialState();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return initial;
+        const parsed = JSON.parse(raw);
+        const merged = createInitialState();
+        merged.selectedHerbId = parsed.selectedHerbId || null;
+        merged.adoptedHerbId = parsed.adoptedHerbId || null;
+        HERBS.forEach(herb => {
+          merged.herbs[herb.id] = {
+            ...createInitialHerbState(),
+            ...(parsed.herbs && parsed.herbs[herb.id] ? parsed.herbs[herb.id] : {})
+          };
+          merged.herbs[herb.id].growth = clampGrowth(Number(merged.herbs[herb.id].growth) || 0);
+          merged.herbs[herb.id].maxUnlockedStage = Math.min(MAX_STAGE, Math.max(0, Number(merged.herbs[herb.id].maxUnlockedStage) || 0));
+        });
+        return merged;
+      } catch (error) {
+        return initial;
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getTodayKey() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function clampGrowth(value) {
+      return Math.max(0, Math.min(MAX_GROWTH, value));
+    }
+
+    function getStageByGrowth(growth) {
+      if (growth >= 100) return 9;
+      return Math.floor(growth / 10);
+    }
+
+    function getHerb(id) {
+      return HERBS.find(herb => herb.id === id);
+    }
+
+    function getHerbState(id) {
+      if (!state.herbs[id]) state.herbs[id] = createInitialHerbState();
+      return state.herbs[id];
+    }
+
+    function updateUnlock(herbState) {
+      const stage = getStageByGrowth(herbState.growth);
+      herbState.maxUnlockedStage = Math.max(herbState.maxUnlockedStage, stage);
+    }
+
+    function renderCatalogPage() {
+      currentView = "catalog";
+      currentHerbId = null;
+      app.innerHTML = `
+        <section class="page">
+          <header class="hero">
+            <h1>瑶山灵草认养计划</h1>
+            <p>认养一株非遗瑶药，传承千年瑶医康养</p>
+          </header>
+          <div class="section-title">
+            <h2>灵草图鉴</h2>
+            <button class="secondary" id="stageGalleryBtn" type="button">查看植株阶段图</button>
+            <span class="hint">图片为《乳源瑶医瑶药志要》提取的药草实物图，种植页植株由 Canvas 动态绘制。</span>
+          </div>
+          <section class="herb-grid">
+            ${HERBS.map(renderHerbCard).join("")}
+          </section>
+        </section>
+      `;
+
+      document.querySelectorAll(".herb-card").forEach(card => {
+        card.addEventListener("click", () => {
+          const herbId = card.dataset.herbId;
+          const adopted = state.adoptedHerbId;
+          if (adopted && adopted !== herbId) {
+            const adoptedHerb = getHerb(adopted);
+            alert(`每位用户只能认养一株灵草。\n您已认养「${adoptedHerb ? adoptedHerb.name : adopted}」，如需更换请先在种植页点击"放弃认养"。`);
+            return;
+          }
+          renderPlantPage(herbId);
+        });
+      });
+      document.getElementById("stageGalleryBtn").addEventListener("click", renderStageGalleryPage);
+    }
+
+    function renderStageGalleryPage() {
+      currentView = "gallery";
+      currentHerbId = null;
+      app.innerHTML = `
+        <section class="page">
+          <div class="topbar">
+            <button class="secondary" id="galleryBackBtn" type="button">返回图鉴</button>
+          </div>
+          <header class="hero">
+            <h1>植株阶段图</h1>
+            <p>以下为 Canvas 动态绘制的第 0 至第 9 阶段预览图，仅用于查看形态变化，不影响正式种植页的阶段解锁规则。</p>
+          </header>
+          <div class="section-title">
+            <h2>十种瑶药生长阶段</h2>
+            <span class="hint">第 0 阶段为种子期，第 9 阶段为完全成熟。</span>
+          </div>
+          <section class="gallery-list">
+            ${HERBS.map(herb => `
+              <article class="gallery-card">
+                <h3>${herb.name}</h3>
+                <p class="alias">${herb.alias}</p>
+                <p class="feature">${herb.featureText}</p>
+                <div class="stage-grid">
+                  ${Array.from({ length: 10 }, (_, stage) => `
+                    <div class="stage-preview">
+                      <canvas class="stage-canvas" data-herb-id="${herb.id}" data-stage="${stage}" aria-label="${herb.name}第${stage}阶段"></canvas>
+                      <div class="stage-caption">第${stage}阶段 · ${STAGE_NAMES[stage]}</div>
+                    </div>
+                  `).join("")}
+                </div>
+              </article>
+            `).join("")}
+          </section>
+        </section>
+      `;
+      document.getElementById("galleryBackBtn").addEventListener("click", renderCatalogPage);
+      drawStageGalleryCanvases();
+    }
+
+    function drawStageGalleryCanvases() {
+      document.querySelectorAll(".stage-canvas").forEach(canvas => {
+        const herb = getHerb(canvas.dataset.herbId);
+        const stage = Number(canvas.dataset.stage);
+        if (!herb) return;
+        const { ctx, width, height } = setupCanvas(canvas);
+        drawScene(ctx, width, height, stage, herb);
+      });
+    }
+
+    function renderHerbCard(herb) {
+      const herbState = getHerbState(herb.id);
+      const stage = getStageByGrowth(herbState.growth);
+      const fallback = `${herb.name}<br><span style="font-size:12px;font-weight:500">珍稀瑶药</span>`;
+      const starsHtml = Array.from({ length: 5 }, (_, i) =>
+        `<span class="star${i < herb.difficulty ? '' : ' empty'}">${i < herb.difficulty ? '\u2605' : '\u2606'}</span>`
+      ).join("");
+      const adopted = state.adoptedHerbId;
+      const isAdopted = adopted === herb.id;
+      const isLocked = adopted && adopted !== herb.id;
+      const badge = isAdopted ? `<div class="adopted-badge">已认养</div>` : "";
+      const btnText = isAdopted ? "进入种植" : (isLocked ? "已认养其他" : "认养种植");
+      const btnDisabled = isLocked ? "disabled" : "";
+      const cardClass = isAdopted ? "herb-card adopted" : (isLocked ? "herb-card locked" : "herb-card");
+      return `
+        <article class="${cardClass}" data-herb-id="${herb.id}" tabindex="${isLocked ? '-1' : '0'}" role="button" aria-label="进入${herb.name}种植页">
+          <div class="image-wrap">
+            ${badge}
+            <div class="image-fallback">${fallback}</div>
+            <img src="${herb.imageUrl}" alt="${herb.name}真实图片占位" loading="lazy" draggable="false" oncontextmenu="return false" onerror="this.style.display='none'" style="user-select:none;-webkit-user-drag:none;">
+          </div>
+          <div class="card-body">
+            <h3>${herb.name}</h3>
+            <p class="alias">${herb.alias}</p>
+            <p class="feature">${herb.featureText}</p>
+            <div class="stars">${starsHtml}<span class="label">${herb.totalDays}天</span></div>
+            <div class="efficacy">${herb.efficacy}</div>
+            <div class="stats">
+              <div class="stat">成长值<strong>${herbState.growth}/100</strong></div>
+              <div class="stat">阶段<strong>${stage} · ${STAGE_NAMES[stage]}</strong></div>
+            </div>
+            <button type="button" ${btnDisabled}>${btnText}</button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderPlantPage(herbId, previewStage = null) {
+      const herb = getHerb(herbId);
+      if (!herb) {
+        renderCatalogPage();
+        return;
+      }
+
+      // 认养限制：每位用户只能认养一株
+      const adopted = state.adoptedHerbId;
+      if (adopted && adopted !== herbId) {
+        const adoptedHerb = getHerb(adopted);
+        alert(`每位用户只能认养一株灵草。\n您已认养「${adoptedHerb ? adoptedHerb.name : adopted}」，如需更换请先在种植页点击"放弃认养"。`);
+        renderCatalogPage();
+        return;
+      }
+
+      // 首次进入即认养
+      if (!adopted) {
+        const ok = confirm(`确定要认养「${herb.name}」吗？\n每位用户只能认养一株灵草，认养后如需更换需先放弃当前认养。`);
+        if (!ok) {
+          renderCatalogPage();
+          return;
+        }
+        state.adoptedHerbId = herbId;
+      }
+
+      currentView = "plant";
+      currentHerbId = herbId;
+      state.selectedHerbId = herbId;
+      const herbState = getHerbState(herbId);
+      updateUnlock(herbState);
+      saveState();
+
+      const actualStage = getStageByGrowth(herbState.growth);
+      if (previewStage === null || previewStage === undefined) {
+        currentPreviewStage = actualStage;
+      } else {
+        currentPreviewStage = Math.max(0, Math.min(herbState.maxUnlockedStage, Number(previewStage)));
+      }
+
+      const waterDone = herbState.lastWaterDate === getTodayKey();
+      const fertilizeDone = herbState.lastFertilizeDate === getTodayKey();
+      const mature = herbState.growth >= MAX_GROWTH;
+
+      app.innerHTML = `
+        <section class="page plant-layout">
+          <div class="topbar">
+            <button class="secondary" id="backBtn" type="button">返回图鉴</button>
+            <button class="danger" id="abandonAdoptBtn" type="button">放弃认养</button>
+            <button class="danger" id="resetCurrentBtn" type="button">重置当前种植</button>
+          </div>
+          <section class="plant-card">
+            <div class="plant-header">
+              <div>
+                <h1>${herb.name} <span style="font-size:13px;color:var(--primary);background:rgba(63,143,88,0.12);padding:3px 10px;border-radius:10px;margin-left:6px;">已认养</span></h1>
+                <p class="alias">${herb.alias}</p>
+                <p>${herb.featureText}</p>
+                <div style="margin-top:6px;display:flex;align-items:center;gap:6px;">
+                  ${Array.from({ length: 5 }, (_, i) =>
+                    `<span style="color:${i < herb.difficulty ? '#d4a017' : '#d5d0c0'};font-size:16px;">${i < herb.difficulty ? '\u2605' : '\u2606'}</span>`
+                  ).join("")}
+                  <span style="margin-left:4px;font-size:12px;color:var(--muted);">种植周期 ${herb.totalDays} 天</span>
+                </div>
+              </div>
+              <div class="stage-pill">第${actualStage}阶段：${STAGE_NAMES[actualStage]}</div>
+            </div>
+            <div class="efficacy" style="margin:0 16px 12px;">${herb.efficacy}</div>
+            <div class="canvas-shell">
+              <canvas id="plantCanvas" aria-label="${herb.name}生长阶段图"></canvas>
+              ${mature ? `<div class="mature-banner">成熟可采收</div>` : ""}
+            </div>
+            <div class="control-panel">
+              <section class="panel-box">
+                <div class="progress-label">
+                  <span>成长值：${herbState.growth}/100</span>
+                  <span>已解锁至第${herbState.maxUnlockedStage}阶段</span>
+                </div>
+                <div class="progress" aria-label="成长进度"><span style="width:${herbState.growth}%"></span></div>
+                <div class="actions">
+                  <button id="waterBtn" type="button">${waterDone ? "今日已浇水" : "浇水"}</button>
+                  <button id="fertilizeBtn" type="button">${fertilizeDone ? "今日已施肥" : "施肥"}</button>
+                </div>
+                <p class="tiny">每次操作成长值 +${herb.difficulty}，共需 ${herb.totalDays} 天成熟。每株灵草每天最多浇水 1 次、施肥 1 次。</p>
+              </section>
+              <section class="panel-box stage-browser">
+                <div class="progress-label">
+                  <span>阶段浏览</span>
+                  <span>正在浏览：第${currentPreviewStage}阶段</span>
+                </div>
+                <div class="stage-controls">
+                  <button class="ghost" id="prevStageBtn" type="button" ${currentPreviewStage <= 0 ? "disabled" : ""}>←</button>
+                  <input id="stageRange" type="range" min="0" max="${herbState.maxUnlockedStage}" value="${currentPreviewStage}">
+                  <button class="ghost" id="nextStageBtn" type="button" ${currentPreviewStage >= herbState.maxUnlockedStage ? "disabled" : ""}>→</button>
+                </div>
+                <div class="stage-buttons">
+                  ${Array.from({ length: 10 }, (_, stage) => `
+                    <button type="button" class="stage-btn ${stage === currentPreviewStage ? "active" : ""}" data-stage="${stage}" ${stage > herbState.maxUnlockedStage ? "disabled" : ""}>${stage}</button>
+                  `).join("")}
+                </div>
+                <p class="tiny">只能查看已解锁阶段，未解锁的未来阶段不可预览。</p>
+              </section>
+            </div>
+          </section>
+        </section>
+      `;
+
+      bindPlantEvents(herbId);
+      redrawCurrentPlant();
+    }
+
+    function bindPlantEvents(herbId) {
+      document.getElementById("backBtn").addEventListener("click", renderCatalogPage);
+      document.getElementById("resetCurrentBtn").addEventListener("click", () => resetCurrentHerb(herbId));
+      document.getElementById("abandonAdoptBtn").addEventListener("click", () => abandonAdoption(herbId));
+      document.getElementById("waterBtn").addEventListener("click", () => performAction(herbId, "water"));
+      document.getElementById("fertilizeBtn").addEventListener("click", () => performAction(herbId, "fertilize"));
+
+      document.getElementById("prevStageBtn").addEventListener("click", () => {
+        if (currentPreviewStage > 0) renderPlantPage(herbId, currentPreviewStage - 1);
+      });
+      document.getElementById("nextStageBtn").addEventListener("click", () => {
+        const max = getHerbState(herbId).maxUnlockedStage;
+        if (currentPreviewStage < max) renderPlantPage(herbId, currentPreviewStage + 1);
+      });
+      document.getElementById("stageRange").addEventListener("input", event => {
+        renderPlantPage(herbId, Number(event.target.value));
+      });
+      document.querySelectorAll(".stage-btn:not(:disabled)").forEach(btn => {
+        btn.addEventListener("click", () => renderPlantPage(herbId, Number(btn.dataset.stage)));
+      });
+    }
+
+    function performAction(herbId, type) {
+      const herb = getHerb(herbId);
+      const herbState = getHerbState(herbId);
+      const today = getTodayKey();
+      const isWater = type === "water";
+      const key = isWater ? "lastWaterDate" : "lastFertilizeDate";
+
+      if (herbState[key] === today) {
+        alert(isWater ? "今日已浇过水" : "今日已施过肥");
+        return;
+      }
+
+      const beforeGrowth = herbState.growth;
+      herbState.growth = clampGrowth(herbState.growth + getGrowthPerAction(herb));
+      herbState[key] = today;
+      updateUnlock(herbState);
+      const reachedMature = beforeGrowth < MAX_GROWTH && herbState.growth >= MAX_GROWTH;
+      saveState();
+
+      currentPreviewStage = getStageByGrowth(herbState.growth);
+      renderPlantPage(herbId, currentPreviewStage);
+      spawnInteractionParticles(isWater ? "water" : "fertilize");
+
+      if (reachedMature && !herbState.matureCelebrated) {
+        herbState.matureCelebrated = true;
+        saveState();
+        setTimeout(() => playMatureAnimation(herb), 80);
+      }
+    }
+
+    function resetCurrentHerb(herbId) {
+      const herb = getHerb(herbId);
+      if (!herb) return;
+      const ok = confirm(`确定要重置「${herb.name}」的当前种植进度吗？此操作不会影响认养状态。`);
+      if (!ok) return;
+      state.herbs[herbId] = createInitialHerbState();
+      saveState();
+      activeParticles = [];
+      renderPlantPage(herbId, 0);
+    }
+
+    function abandonAdoption(herbId) {
+      const herb = getHerb(herbId);
+      if (!herb) return;
+      const ok = confirm(`确定要放弃认养「${herb.name}」吗？\n放弃后该植株的种植进度将被清空，您可以重新认养其他灵草。`);
+      if (!ok) return;
+      state.adoptedHerbId = null;
+      state.herbs[herbId] = createInitialHerbState();
+      saveState();
+      activeParticles = [];
+      renderCatalogPage();
+    }
+
+    function setupCanvas(canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, width: rect.width, height: rect.height };
+    }
+
+    function redrawCurrentPlant(extra = {}) {
+      const canvas = document.getElementById("plantCanvas");
+      if (!canvas || !currentHerbId) return;
+      const herb = getHerb(currentHerbId);
+      const { ctx, width, height } = setupCanvas(canvas);
+      drawScene(ctx, width, height, currentPreviewStage, herb, extra);
+    }
+
+    function drawScene(ctx, width, height, stage, plantData, options = {}) {
+      ctx.clearRect(0, 0, width, height);
+      drawBackground(ctx, width, height);
+      drawPlant(ctx, stage, plantData);
+      updateAndDrawParticles(ctx, width, height);
+      if (options.matureGlow) drawMatureGlow(ctx, width, height, plantData, options.matureGlow);
+    }
+
+    function drawBackground(ctx, width, height) {
+      const sky = ctx.createLinearGradient(0, 0, 0, height);
+      sky.addColorStop(0, "#eff8df");
+      sky.addColorStop(0.62, "#dcecc6");
+      sky.addColorStop(0.63, "#cda074");
+      sky.addColorStop(1, "#b9895f");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.save();
+      ctx.fillStyle = "rgba(255,255,255,0.35)";
+      for (let i = 0; i < 5; i++) {
+        ctx.beginPath();
+        ctx.ellipse(width * (0.15 + i * 0.18), height * (0.2 + (i % 2) * 0.05), 36 + i * 5, 14, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      ctx.save();
+      ctx.strokeStyle = "rgba(80, 124, 63, 0.24)";
+      ctx.lineWidth = 2;
+      for (let x = 15; x < width; x += 22) {
+        ctx.beginPath();
+        ctx.moveTo(x, height * 0.64);
+        ctx.quadraticCurveTo(x + 5, height * 0.58, x + 9, height * 0.63);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      ctx.save();
+      ctx.strokeStyle = "rgba(99, 68, 43, 0.18)";
+      ctx.lineWidth = 1.2;
+      for (let i = 0; i < 12; i++) {
+        const y = height * 0.72 + i * 13;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.bezierCurveTo(width * 0.25, y + 12, width * 0.65, y - 10, width, y + 6);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function getPlantMetrics(ctx, stage) {
+      const dpr = window.devicePixelRatio || 1;
+      const width = ctx.canvas.width / dpr;
+      const height = ctx.canvas.height / dpr;
+      const baseX = width / 2;
+      const baseY = height * 0.78;
+      const progress = (stage + 1) / 10;
+      const plantHeight = 24 + progress * height * 0.40;
+      return {
+        width,
+        height,
+        baseX,
+        baseY,
+        topY: baseY - plantHeight,
+        plantHeight,
+        progress
+      };
+    }
+
+    function drawPlant(ctx, stage, plantData) {
+      const metrics = getPlantMetrics(ctx, stage);
+      drawGroundShadow(ctx, metrics);
+      drawRoots(ctx, metrics, stage, plantData);
+
+      if (stage === 0) {
+        drawSeedStage(ctx, metrics, plantData);
+        return;
+      }
+
+      if (stage <= 2) {
+        drawSproutStage(ctx, metrics, stage, plantData);
+        return;
+      }
+
+      drawStemStructure(ctx, metrics, stage, plantData);
+      drawStageLeaves(ctx, metrics, stage, plantData);
+      drawYoungFeatureHints(ctx, metrics, stage, plantData);
+
+      if (stage >= 6) {
+        drawLushBranches(ctx, metrics, stage, plantData);
+      }
+
+      drawUniqueFeature(ctx, metrics, stage, plantData);
+
+      if (stage >= 8) {
+        drawFlowerFruitFeature(ctx, metrics, stage, plantData);
+      }
+    }
+
+    function drawGroundShadow(ctx, m) {
+      ctx.save();
+      ctx.fillStyle = "rgba(56, 38, 26, 0.18)";
+      ctx.beginPath();
+      ctx.ellipse(m.baseX, m.baseY + 15, 80 * m.progress + 25, 16, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawRoots(ctx, m, stage, plantData) {
+      ctx.save();
+      const rootCount = stage <= 1 ? 2 : Math.min(5, Math.ceil(stage / 2) + 2);
+      ctx.strokeStyle = "rgba(104, 64, 36, 0.22)";
+      ctx.lineWidth = 1.2;
+      ctx.lineCap = "round";
+      for (let i = 0; i < rootCount; i++) {
+        const side = i % 2 === 0 ? -1 : 1;
+        const spread = 8 + i * 8;
+        const length = 12 + stage * 3 + (i % 2) * 4;
+        ctx.beginPath();
+        ctx.moveTo(m.baseX + side * (i % 3), m.baseY + 5);
+        ctx.bezierCurveTo(
+          m.baseX + side * spread * 0.45,
+          m.baseY + 13 + i,
+          m.baseX + side * spread,
+          m.baseY + 16 + length * 0.42,
+          m.baseX + side * (spread + 12),
+          m.baseY + length
+        );
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawSeedStage(ctx, m, plantData) {
+      ctx.save();
+      const seedGradient = ctx.createRadialGradient(m.baseX - 7, m.baseY + 1, 2, m.baseX, m.baseY + 8, 24);
+      seedGradient.addColorStop(0, "#d6aa69");
+      seedGradient.addColorStop(0.65, "#9a6b3d");
+      seedGradient.addColorStop(1, "#6f4729");
+      ctx.fillStyle = seedGradient;
+      ctx.beginPath();
+      ctx.ellipse(m.baseX, m.baseY + 8, 23, 14, -0.35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(70,45,25,0.34)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(255,255,255,0.28)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(m.baseX - 2, m.baseY + 8, 12, Math.PI * 1.15, Math.PI * 1.82);
+      ctx.stroke();
+
+      ctx.strokeStyle = plantData.colors.leaf2;
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(m.baseX + 10, m.baseY - 1);
+      ctx.quadraticCurveTo(m.baseX + 13, m.baseY - 9, m.baseX + 7, m.baseY - 14);
+      ctx.stroke();
+      ctx.fillStyle = plantData.colors.leaf2;
+      ctx.beginPath();
+      ctx.ellipse(m.baseX + 5, m.baseY - 15, 5, 2.8, -0.35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawSproutStage(ctx, m, stage, plantData) {
+      ctx.save();
+      ctx.strokeStyle = plantData.colors.stem;
+      ctx.lineWidth = 3.4 + stage * 0.7;
+      ctx.lineCap = "round";
+      const topY = m.baseY - 42 - stage * 22;
+      ctx.beginPath();
+      ctx.moveTo(m.baseX, m.baseY + 8);
+      ctx.bezierCurveTo(m.baseX - 4, m.baseY - 16, m.baseX + 10, m.baseY - 36, m.baseX, topY);
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(255,255,255,0.25)";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(m.baseX + 2, m.baseY - 4);
+      ctx.quadraticCurveTo(m.baseX + 7, m.baseY - 28, m.baseX + 1, topY + 4);
+      ctx.stroke();
+
+      drawSimpleLeaf(ctx, m.baseX - 3, topY + 4, 24 + stage * 6, Math.PI + 0.38, plantData.colors.leaf);
+      drawSimpleLeaf(ctx, m.baseX + 3, topY + 3, 24 + stage * 6, -0.38, plantData.colors.leaf2);
+      if (stage === 2) {
+        drawLeaf(ctx, m.baseX - 8, topY - 17, 13, Math.PI + 0.65, plantData);
+        drawLeaf(ctx, m.baseX + 10, topY - 18, 13, -0.65, plantData);
+        drawSpeciesBudMark(ctx, m.baseX, topY - 34, 0.72, plantData);
+      }
+      ctx.restore();
+    }
+
+    function drawStemStructure(ctx, m, stage, plantData) {
+      ctx.save();
+      ctx.strokeStyle = plantData.colors.stem;
+      ctx.lineCap = "round";
+      ctx.lineWidth = plantData.growthType === "upright" ? 6 + stage * 0.45 : 4.5 + stage * 0.28;
+
+      if (plantData.growthType === "vine") {
+        drawVineSupport(ctx, m, stage, plantData);
+        drawVine(ctx, m.baseX, m.baseY, m.topY, plantData.colors.stem, 1);
+        if (stage >= 5) {
+          drawVine(ctx, m.baseX - 18, m.baseY, m.topY + 20, plantData.colors.stem, -1);
+        }
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(m.baseX, m.baseY + 7);
+        ctx.bezierCurveTo(m.baseX - 18, m.baseY - m.plantHeight * 0.32, m.baseX + 18, m.baseY - m.plantHeight * 0.68, m.baseX, m.topY);
+        ctx.stroke();
+      }
+
+      const branchCount = Math.min(4, Math.ceil(stage / 2) + 1);
+      for (let i = 0; i < branchCount; i++) {
+        const t = (i + 1) / (branchCount + 1);
+        const y = m.baseY - m.plantHeight * t;
+        const side = i % 2 === 0 ? -1 : 1;
+        const length = 30 + stage * 4 + i * 4;
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.moveTo(m.baseX, y);
+        ctx.quadraticCurveTo(m.baseX + side * length * 0.45, y - 14, m.baseX + side * length, y - 26);
+        ctx.stroke();
+      }
+      if (plantData.growthType === "upright" && stage >= 6) {
+        ctx.strokeStyle = "rgba(255,255,255,0.12)";
+        ctx.lineWidth = 1.4;
+        for (let i = 0; i < 2; i++) {
+          const y = m.baseY - 28 - i * (m.plantHeight / 5);
+          ctx.beginPath();
+          ctx.moveTo(m.baseX - 4, y);
+          ctx.quadraticCurveTo(m.baseX + 7, y - 8, m.baseX + 3, y - 18);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawVineSupport(ctx, m, stage, plantData) {
+      if (stage < 4) return;
+      ctx.save();
+      ctx.strokeStyle = "rgba(99, 75, 45, 0.16)";
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([6, 10]);
+      const left = m.baseX - 74;
+      const right = m.baseX + 74;
+      ctx.beginPath();
+      ctx.moveTo(left, m.baseY + 10);
+      ctx.lineTo(left + 10, m.topY - 16);
+      ctx.moveTo(right, m.baseY + 10);
+      ctx.lineTo(right - 10, m.topY - 16);
+      ctx.moveTo(left + 6, m.topY + 30);
+      ctx.lineTo(right - 6, m.topY + 30);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawVine(ctx, baseX, baseY, topY, color, direction) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 5;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(baseX, baseY + 8);
+      const height = baseY - topY;
+      for (let i = 1; i <= 5; i++) {
+        const y = baseY - (height / 5) * i;
+        const x = baseX + Math.sin(i * 1.15) * 26 * direction;
+        const prevY = baseY - (height / 5) * (i - 0.45);
+        ctx.quadraticCurveTo(baseX - Math.sin(i * 0.95) * 18 * direction, prevY, x, y);
+      }
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,0.18)";
+      ctx.restore();
+    }
+
+    function drawStageLeaves(ctx, m, stage, plantData) {
+      const count = Math.min(8, 2 + Math.floor(stage * 0.75) + (stage >= 6 ? 2 : 0));
+      for (let i = 0; i < count; i++) {
+        const t = (i + 1) / (count + 1);
+        const y = m.baseY - m.plantHeight * (0.13 + t * 0.78);
+        const side = i % 2 === 0 ? -1 : 1;
+        const vineOffset = plantData.growthType === "vine" ? Math.sin(i * 1.17) * 12 : 0;
+        const spread = 24 + stage * 4 + (i % 3) * 7;
+        const x = m.baseX + vineOffset + side * spread;
+        const angle = side < 0 ? Math.PI + 0.16 + (i % 3) * 0.08 : -0.16 - (i % 3) * 0.08;
+        const size = 13 + stage * 1.75 + (i % 2) * 2;
+        drawLeaf(ctx, x, y - 18, size, angle, plantData);
+      }
+      if (stage >= 4) {
+        drawLeaf(ctx, m.baseX, m.topY + 8, 17 + stage * 2, -Math.PI / 2, plantData);
+      }
+    }
+
+    function drawLushBranches(ctx, m, stage, plantData) {
+      const extra = stage >= 7 ? 5 : 3;
+      for (let i = 0; i < extra; i++) {
+        const angle = -Math.PI / 2 + (i - (extra - 1) / 2) * 0.32;
+        const ring = 34 + (i % 2) * 18 + stage * 1.5;
+        const x = m.baseX + Math.cos(angle) * ring;
+        const y = m.topY + 44 + Math.sin(i * 0.8) * 14 + (i % 2) * 18;
+        drawLeaf(ctx, x, y, 16 + stage * 1.8, angle, plantData);
+      }
+      if (plantData.growthType === "vine") {
+        ctx.save();
+        ctx.strokeStyle = plantData.colors.accent;
+        ctx.lineWidth = 1.8;
+        for (let i = 0; i < 3; i++) {
+          ctx.beginPath();
+          const x = m.baseX + (i - 1) * 34;
+          const y = m.topY + 34 + i * 10;
+          ctx.moveTo(x, y);
+          ctx.bezierCurveTo(x + 36, y - 28, x - 28, y - 46, x + 20, y - 70);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(x + 20, y - 70, 6 + (i % 2) * 2, 0, Math.PI * 1.6);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+
+    function drawYoungFeatureHints(ctx, m, stage, plantData) {
+      if (stage < 3 || stage > 7) return;
+      ctx.save();
+      switch (plantData.uniqueFeature) {
+        case "hookThorn":
+          if (stage >= 6) drawHookThorns(ctx, m, plantData, 6);
+          break;
+        case "climbingPalmate":
+          if (stage >= 6) drawClimbingTendrils(ctx, m, plantData, 6);
+          drawPalmateCompoundLeaf(ctx, m.baseX + 6, m.topY + 34, 17 + stage, -Math.PI / 2, plantData.colors, stage >= 5 ? 7 : 5);
+          break;
+        case "redAggregateFruit":
+          if (stage >= 4) drawBarkCracks(ctx, m, plantData, stage);
+          break;
+        case "redSap":
+          if (stage >= 5) drawStemCut(ctx, m, plantData, 7);
+          break;
+        case "purpleButterflyFlower":
+          if (stage >= 6) drawClimbingTendrils(ctx, m, plantData, 6);
+          if (stage >= 5) drawSmallBuds(ctx, m, plantData, "#9b6cc2");
+          break;
+        case "fiveFingerLeaf":
+          drawFiveLobedLeaf(ctx, m.baseX + 5, m.topY + 28, 20 + stage * 1.2, -Math.PI / 2, plantData.colors);
+          break;
+        case "doubleHook":
+          if (stage >= 5) drawDoubleHooks(ctx, m, plantData, 7);
+          break;
+        case "abacusCapsule":
+          if (stage >= 5) drawSmallBuds(ctx, m, plantData, plantData.colors.fruit);
+          break;
+        case "hoofSplitLeaf":
+          drawHoofSplitLeaf(ctx, m.baseX + 2, m.topY + 28, 20 + stage * 1.2, -Math.PI / 2, plantData.colors);
+          if (stage >= 6) drawClimbingTendrils(ctx, m, plantData, 6);
+          break;
+        case "largeLeafRedFruit":
+          drawLargePalmLeaf(ctx, m.baseX, m.topY + 44, 24 + stage * 1.5, -Math.PI / 2, plantData.colors);
+          break;
+      }
+      ctx.restore();
+    }
+
+    function drawSpeciesBudMark(ctx, x, y, scale, plantData) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+      if (plantData.leafType === "pinnate") {
+        drawPinnateLeaf(ctx, -14, 0, 9, -Math.PI / 2, plantData.colors);
+      } else if (plantData.leafType === "palmateCompound") {
+        drawPalmateCompoundLeaf(ctx, 0, 0, 12, -Math.PI / 2, plantData.colors, 5);
+      } else if (plantData.leafType === "trifoliate") {
+        drawTrifoliateLeaf(ctx, -4, 0, 12, -Math.PI / 2, plantData.colors);
+      } else if (plantData.leafType === "fiveLobed") {
+        drawFiveLobedLeaf(ctx, 0, 0, 12, -Math.PI / 2, plantData.colors);
+      } else if (plantData.leafType === "hoofSplit") {
+        drawHoofSplitLeaf(ctx, -4, 0, 12, -Math.PI / 2, plantData.colors);
+      } else if (plantData.leafType === "largePalm") {
+        drawLargePalmLeaf(ctx, -2, 0, 13, -Math.PI / 2, plantData.colors);
+      } else {
+        drawOvateLeaf(ctx, -4, 0, 12, -Math.PI / 2, plantData.colors);
+      }
+      ctx.restore();
+    }
+
+    function drawSmallBuds(ctx, m, plantData, color) {
+      ctx.save();
+      ctx.fillStyle = color;
+      for (let i = 0; i < 3; i++) {
+        const x = m.baseX + (i % 2 ? 1 : -1) * (24 + i * 6);
+        const y = m.topY + 30 + i * 12;
+        ctx.beginPath();
+        ctx.ellipse(x, y, 4 + (i % 2), 6, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawLeaf(ctx, x, y, size, angle, plantData) {
+      switch (plantData.leafType) {
+        case "pinnate":
+          drawPinnateLeaf(ctx, x, y, size, angle, plantData.colors);
+          break;
+        case "palmateCompound":
+          drawPalmateCompoundLeaf(ctx, x, y, size, angle, plantData.colors, 6);
+          break;
+        case "trifoliate":
+          drawTrifoliateLeaf(ctx, x, y, size, angle, plantData.colors);
+          break;
+        case "fiveLobed":
+          drawFiveLobedLeaf(ctx, x, y, size, angle, plantData.colors);
+          break;
+        case "hoofSplit":
+          drawHoofSplitLeaf(ctx, x, y, size, angle, plantData.colors);
+          break;
+        case "largePalm":
+          drawLargePalmLeaf(ctx, x, y, size * 1.35, angle, plantData.colors);
+          break;
+        case "elliptic":
+          drawSimpleLeaf(ctx, x, y, size * 1.2, angle, plantData.colors.leaf);
+          break;
+        case "ovate":
+        default:
+          drawOvateLeaf(ctx, x, y, size, angle, plantData.colors);
+          break;
+      }
+    }
+
+    function drawSimpleLeaf(ctx, x, y, size, angle, color) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      const grad = ctx.createLinearGradient(0, -size * 0.4, size * 1.5, size * 0.4);
+      grad.addColorStop(0, color);
+      grad.addColorStop(1, "rgba(213, 236, 166, 0.9)");
+      ctx.fillStyle = grad;
+      ctx.strokeStyle = "rgba(31,72,35,0.32)";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.ellipse(size * 0.5, 0, size, size * 0.46, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(size * 1.3, 0);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,0.16)";
+      ctx.lineWidth = 0.8;
+      ctx.restore();
+    }
+
+    function drawOvateLeaf(ctx, x, y, size, angle, colors) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.fillStyle = colors.leaf;
+      ctx.strokeStyle = "rgba(31,72,35,0.32)";
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(size * 0.55, -size * 0.85, size * 1.45, -size * 0.65, size * 1.75, 0);
+      ctx.bezierCurveTo(size * 1.25, size * 0.72, size * 0.42, size * 0.62, 0, 0);
+      ctx.fill();
+      ctx.stroke();
+      drawLeafVein(ctx, size * 1.45);
+      ctx.restore();
+    }
+
+    function drawPinnateLeaf(ctx, x, y, size, angle, colors) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.strokeStyle = colors.stem;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(size * 2.35, 0);
+      ctx.stroke();
+      for (let i = 0; i < 7; i++) {
+        const px = size * 0.24 + i * size * 0.3;
+        const side = i % 2 === 0 ? -1 : 1;
+        drawSimpleLeaf(ctx, px, side * 2, size * 0.38, side * 0.82, i % 2 ? colors.leaf2 : colors.leaf);
+      }
+      ctx.fillStyle = colors.accent;
+      ctx.beginPath();
+      ctx.arc(size * 2.45, 0, Math.max(2, size * 0.12), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawPalmateCompoundLeaf(ctx, x, y, size, angle, colors, count) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.strokeStyle = colors.stem;
+      ctx.lineWidth = 1.4;
+      const total = count || 6;
+      for (let i = 0; i < total; i++) {
+        const a = -1.08 + (2.16 / (total - 1)) * i;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(a) * size * 1.08, Math.sin(a) * size * 1.08);
+        ctx.stroke();
+        drawSimpleLeaf(ctx, Math.cos(a) * size * 0.8, Math.sin(a) * size * 0.8, size * 0.42, a, i % 2 ? colors.leaf : colors.leaf2);
+      }
+      ctx.fillStyle = colors.accent;
+      ctx.beginPath();
+      ctx.arc(0, 0, Math.max(2, size * 0.12), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawTrifoliateLeaf(ctx, x, y, size, angle, colors) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.strokeStyle = colors.stem;
+      ctx.lineWidth = 1.4;
+      [[0.42, -0.62, -0.82], [0.82, 0, 0], [0.42, 0.62, 0.82]].forEach(([px, py, a]) => {
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(size * px, size * py);
+        ctx.stroke();
+        drawSimpleLeaf(ctx, size * px, size * py, size * 0.58, a, py === 0 ? colors.leaf : colors.leaf2);
+      });
+      ctx.restore();
+    }
+
+    function drawFiveLobedLeaf(ctx, x, y, size, angle, colors) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.fillStyle = colors.leaf;
+      ctx.strokeStyle = "rgba(31,72,35,0.35)";
+      ctx.beginPath();
+      for (let i = 0; i < 20; i++) {
+        const a = -Math.PI / 2 + i * Math.PI / 10;
+        const r = i % 4 === 0 ? size * 1.25 : (i % 2 === 0 ? size * 0.78 : size * 0.45);
+        const px = Math.cos(a) * r;
+        const py = Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      for (let i = 0; i < 5; i++) {
+        const a = -Math.PI / 2 + i * Math.PI * 0.4;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(a) * size * 0.9, Math.sin(a) * size * 0.9);
+        ctx.stroke();
+      }
+      ctx.fillStyle = "rgba(255,255,255,0.18)";
+      ctx.beginPath();
+      ctx.arc(0, 0, size * 0.18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawHoofSplitLeaf(ctx, x, y, size, angle, colors) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.fillStyle = colors.leaf;
+      ctx.strokeStyle = "rgba(31,72,35,0.35)";
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(size * 0.5, -size * 0.8, size * 1.55, -size * 0.65, size * 1.6, -size * 0.1);
+      ctx.lineTo(size * 1.25, 0);
+      ctx.lineTo(size * 1.65, size * 0.26);
+      ctx.bezierCurveTo(size * 1.2, size * 0.78, size * 0.45, size * 0.62, 0, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(39, 73, 35, 0.45)";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(size * 1.17, -size * 0.03);
+      ctx.lineTo(size * 1.6, -size * 0.1);
+      ctx.moveTo(size * 1.17, size * 0.03);
+      ctx.lineTo(size * 1.62, size * 0.25);
+      ctx.stroke();
+      drawLeafVein(ctx, size * 1.3);
+      ctx.restore();
+    }
+
+    function drawLargePalmLeaf(ctx, x, y, size, angle, colors) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.fillStyle = colors.leaf;
+      ctx.strokeStyle = "rgba(31,72,35,0.34)";
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(size * 0.18, -size * 0.82, size * 1.24, -size * 0.85, size * 1.34, 0);
+      ctx.bezierCurveTo(size * 1.12, size * 0.9, size * 0.2, size * 0.78, 0, 0);
+      ctx.fill();
+      ctx.stroke();
+      for (let i = -1; i <= 1; i++) {
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(size * 0.35, i * size * 0.16, size * 1.14, i * size * 0.26);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawLeafVein(ctx, length) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(255,255,255,0.28)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(length, 0);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawFineSideVeins(ctx, length, spread) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(255,255,255,0.16)";
+      ctx.lineWidth = 0.8;
+      for (let i = 1; i <= 2; i++) {
+        const x = (length / 5) * i;
+        [-1, 1].forEach(side => {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.quadraticCurveTo(x + length * 0.08, side * spread * 0.22, x + length * 0.18, side * spread * 0.42);
+          ctx.stroke();
+        });
+      }
+      ctx.restore();
+    }
+
+    function drawUniqueFeature(ctx, m, stage, plantData) {
+      switch (plantData.uniqueFeature) {
+        case "hookThorn":
+          if (stage >= 6) drawHookThorns(ctx, m, plantData, stage);
+          break;
+        case "climbingPalmate":
+          if (stage >= 6) drawClimbingTendrils(ctx, m, plantData, stage);
+          break;
+        case "redAggregateFruit":
+          if (stage >= 6) drawBarkCracks(ctx, m, plantData, stage);
+          break;
+        case "redSap":
+          if (stage >= 6) drawStemCut(ctx, m, plantData, stage);
+          break;
+        case "purpleButterflyFlower":
+          if (stage >= 6) drawClimbingTendrils(ctx, m, plantData, stage);
+          break;
+        case "doubleHook":
+          if (stage >= 6) drawDoubleHooks(ctx, m, plantData, stage);
+          break;
+        case "hoofSplitLeaf":
+          if (stage >= 6) drawClimbingTendrils(ctx, m, plantData, stage);
+          break;
+      }
+    }
+
+    function drawHookThorns(ctx, m, plantData, stage) {
+      ctx.save();
+      ctx.strokeStyle = "#4f3220";
+      ctx.fillStyle = "#654126";
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = "round";
+      const count = stage >= 8 ? 7 : 4;
+      for (let i = 0; i < count; i++) {
+        const y = m.baseY - 34 - i * 26;
+        const side = i % 2 === 0 ? -1 : 1;
+        ctx.beginPath();
+        ctx.moveTo(m.baseX + side * 8, y);
+        ctx.quadraticCurveTo(m.baseX + side * 27, y - 8, m.baseX + side * 20, y - 24);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(m.baseX + side * 20, y - 24);
+        ctx.lineTo(m.baseX + side * 15, y - 15);
+        ctx.lineTo(m.baseX + side * 27, y - 18);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawClimbingTendrils(ctx, m, plantData, stage) {
+      ctx.save();
+      ctx.strokeStyle = plantData.colors.accent;
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = "round";
+      for (let i = 0; i < (stage >= 8 ? 4 : 2); i++) {
+        const x = m.baseX + (i - 1.5) * 38;
+        const y = m.topY + 38 + i * 18;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.bezierCurveTo(x + 44, y - 28, x - 34, y - 54, x + 28, y - 82);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(x + 29, y - 82, 7 + (i % 3), 0.25, Math.PI * 1.85);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawBarkCracks(ctx, m, plantData, stage) {
+      ctx.save();
+      ctx.fillStyle = "rgba(70, 42, 24, 0.18)";
+      ctx.strokeStyle = "rgba(53, 32, 22, 0.66)";
+      ctx.lineWidth = 1.8;
+      for (let i = 0; i < 7; i++) {
+        const y = m.baseY - 24 - i * 23;
+        const x = m.baseX + (i % 3 - 1) * 7;
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(x - 4, y - 18, 8, 22, 3) : ctx.rect(x - 4, y - 18, 8, 22);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + (i % 2 ? 4 : -4), y - 11);
+        ctx.lineTo(x + (i % 2 ? -2 : 2), y - 20);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawStemCut(ctx, m, plantData, stage) {
+      ctx.save();
+      const cutX = m.baseX + 18;
+      const cutY = m.baseY - m.plantHeight * 0.45;
+      ctx.fillStyle = "#efd3b4";
+      ctx.strokeStyle = plantData.colors.stem;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(cutX, cutY, 13, 8, -0.25, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      if (stage >= 8) {
+        const sap = ctx.createLinearGradient(cutX, cutY, cutX, cutY + 42);
+        sap.addColorStop(0, "rgba(224, 44, 37, 0.95)");
+        sap.addColorStop(1, "rgba(138, 17, 20, 0.85)");
+        ctx.fillStyle = sap;
+        for (let i = 0; i < 2; i++) {
+          ctx.beginPath();
+          const dx = i * 5 - 3;
+          ctx.moveTo(cutX + dx, cutY + 5);
+          ctx.bezierCurveTo(cutX + dx + 5, cutY + 16, cutX + dx - 4, cutY + 24, cutX + dx + 2, cutY + 34 + i * 4);
+          ctx.bezierCurveTo(cutX + dx - 5, cutY + 28, cutX + dx - 3, cutY + 14, cutX + dx, cutY + 5);
+          ctx.fill();
+        }
+        ctx.beginPath();
+        ctx.arc(cutX + 4, cutY + 39, 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawDoubleHooks(ctx, m, plantData, stage) {
+      ctx.save();
+      ctx.strokeStyle = "#5b3b23";
+      ctx.lineWidth = stage >= 8 ? 4.2 : 3.2;
+      ctx.lineCap = "round";
+      const y = m.baseY - m.plantHeight * 0.54;
+      [-1, 1].forEach(side => {
+        ctx.beginPath();
+        ctx.moveTo(m.baseX + side * 7, y);
+        ctx.quadraticCurveTo(m.baseX + side * 39, y - 20, m.baseX + side * 23, y - 48);
+        ctx.stroke();
+        ctx.fillStyle = "#5b3b23";
+        ctx.beginPath();
+        ctx.moveTo(m.baseX + side * 23, y - 48);
+        ctx.lineTo(m.baseX + side * 19, y - 36);
+        ctx.lineTo(m.baseX + side * 32, y - 39);
+        ctx.closePath();
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+
+    function drawFlowerFruitFeature(ctx, m, stage, plantData) {
+      switch (plantData.uniqueFeature) {
+        case "redAggregateFruit":
+          drawRedAggregateFruit(ctx, m, plantData);
+          break;
+        case "redSap":
+          drawStemCut(ctx, m, plantData, stage);
+          break;
+        case "purpleButterflyFlower":
+          drawButterflyFlowers(ctx, m, plantData);
+          break;
+        case "abacusCapsule":
+          drawAbacusCapsules(ctx, m, plantData);
+          break;
+        case "largeLeafRedFruit":
+          drawRedFruits(ctx, m, plantData);
+          break;
+        case "hookThorn":
+          drawHookThorns(ctx, m, plantData, stage);
+          break;
+        case "doubleHook":
+          drawDoubleHooks(ctx, m, plantData, stage);
+          break;
+        case "fiveFingerLeaf":
+          drawFiveLobedLeaf(ctx, m.baseX, m.topY + 12, 34, -Math.PI / 2, plantData.colors);
+          break;
+        case "climbingPalmate":
+          drawPalmateCompoundLeaf(ctx, m.baseX - 20, m.topY + 6, 34, -Math.PI / 2, plantData.colors, 7);
+          break;
+        case "hoofSplitLeaf":
+          drawHoofSplitLeaf(ctx, m.baseX + 8, m.topY - 4, 34, -Math.PI / 2, plantData.colors);
+          break;
+      }
+    }
+
+    function drawRedAggregateFruit(ctx, m, plantData) {
+      ctx.save();
+      const centers = [[m.baseX, m.topY + 4], [m.baseX - 34, m.topY + 48]];
+      centers.forEach(([cx, cy]) => {
+        ctx.strokeStyle = "rgba(90, 54, 34, 0.55)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy + 22);
+        ctx.quadraticCurveTo(cx - 6, cy + 10, cx, cy);
+        ctx.stroke();
+        for (let i = 0; i < 9; i++) {
+          const a = i * Math.PI * 2 / 9;
+          const r = i === 0 ? 0 : 9 + (i % 2) * 4;
+          const berry = ctx.createRadialGradient(cx + Math.cos(a) * r - 2, cy + Math.sin(a) * r - 2, 1, cx + Math.cos(a) * r, cy + Math.sin(a) * r, 7);
+          berry.addColorStop(0, "#ff8a74");
+          berry.addColorStop(0.55, plantData.colors.fruit);
+          berry.addColorStop(1, "#8f1818");
+          ctx.fillStyle = berry;
+          ctx.beginPath();
+          ctx.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 4.8 + (i % 3) * 0.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+      ctx.restore();
+    }
+
+    function drawButterflyFlowers(ctx, m, plantData) {
+      ctx.save();
+      const positions = [[m.baseX, m.topY + 8], [m.baseX - 42, m.topY + 58], [m.baseX + 46, m.topY + 68]];
+      positions.forEach(([x, y]) => {
+        const petal = ctx.createRadialGradient(x, y, 1, x, y, 20);
+        petal.addColorStop(0, "#f0c7ff");
+        petal.addColorStop(0.55, plantData.colors.flower);
+        petal.addColorStop(1, "#62207e");
+        ctx.fillStyle = petal;
+        ctx.beginPath();
+        ctx.ellipse(x - 9, y, 15, 9, -0.58, 0, Math.PI * 2);
+        ctx.ellipse(x + 9, y, 15, 9, 0.58, 0, Math.PI * 2);
+        ctx.ellipse(x - 4, y + 9, 8, 5, 0.25, 0, Math.PI * 2);
+        ctx.ellipse(x + 4, y + 9, 8, 5, -0.25, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#5a267a";
+        ctx.beginPath();
+        ctx.arc(x, y + 2, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.35)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x - 15, y - 2);
+        ctx.quadraticCurveTo(x, y + 4, x + 15, y - 2);
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    function drawAbacusCapsules(ctx, m, plantData) {
+      ctx.save();
+      ctx.strokeStyle = "#8a6429";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(m.baseX - 68, m.topY + 38);
+      ctx.bezierCurveTo(m.baseX - 28, m.topY + 8, m.baseX + 28, m.topY + 70, m.baseX + 68, m.topY + 34);
+      ctx.stroke();
+      for (let i = 0; i < 7; i++) {
+        const x = m.baseX - 48 + i * 16;
+        const y = m.topY + 36 + Math.sin(i * 0.9) * 15;
+        const bead = ctx.createRadialGradient(x - 2, y - 2, 1, x, y, 12);
+        bead.addColorStop(0, "#ffe08a");
+        bead.addColorStop(0.62, plantData.colors.fruit);
+        bead.addColorStop(1, "#9a6a21");
+        ctx.fillStyle = bead;
+        ctx.beginPath();
+        ctx.ellipse(x, y, 11, 5.8, 0.05, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x - 9, y);
+        ctx.lineTo(x + 9, y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawRedFruits(ctx, m, plantData) {
+      ctx.save();
+      const positions = [[m.baseX + 30, m.topY + 40], [m.baseX - 42, m.topY + 76], [m.baseX + 54, m.topY + 96], [m.baseX - 18, m.topY + 18]];
+      positions.forEach(([x, y], i) => {
+        ctx.strokeStyle = "rgba(83, 63, 36, 0.46)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(x, y - 13);
+        ctx.quadraticCurveTo(x - 5, y - 8, x, y);
+        ctx.stroke();
+        const fruit = ctx.createRadialGradient(x - 3, y - 4, 1, x, y, 10);
+        fruit.addColorStop(0, "#ff9a86");
+        fruit.addColorStop(0.6, plantData.colors.fruit);
+        fruit.addColorStop(1, "#8d1717");
+        ctx.fillStyle = fruit;
+        ctx.beginPath();
+        ctx.arc(x, y, 7 + (i % 3), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.45)";
+        ctx.beginPath();
+        ctx.arc(x - 2, y - 3, 2, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+
+    function spawnInteractionParticles(type) {
+      const canvas = document.getElementById("plantCanvas");
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const count = type === "water" ? 30 : 34;
+      activeParticles = Array.from({ length: count }, (_, i) => ({
+        type,
+        x: rect.width * (0.35 + Math.random() * 0.3),
+        y: type === "water" ? rect.height * 0.08 + Math.random() * 40 : rect.height * 0.68 + Math.random() * 36,
+        vx: (Math.random() - 0.5) * 1.2,
+        vy: type === "water" ? 2.2 + Math.random() * 2 : -1.6 - Math.random() * 1.6,
+        life: 1,
+        size: 2 + Math.random() * 3
+      }));
+      animateParticles();
+    }
+
+    function animateParticles() {
+      if (!activeParticles.length || currentView !== "plant") return;
+      activeParticles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= 0.025;
+      });
+      activeParticles = activeParticles.filter(p => p.life > 0);
+      redrawCurrentPlant();
+      if (activeParticles.length) requestAnimationFrame(animateParticles);
+    }
+
+    function updateAndDrawParticles(ctx) {
+      if (!activeParticles.length) return;
+      ctx.save();
+      activeParticles.forEach(p => {
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.type === "water" ? "#69aee8" : "#e4b848";
+        if (p.type === "water") {
+          ctx.beginPath();
+          ctx.ellipse(p.x, p.y, p.size * 0.65, p.size * 1.4, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          drawStar(ctx, p.x, p.y, p.size * 1.8, p.size * 0.7);
+        }
+      });
+      ctx.restore();
+    }
+
+    function drawStar(ctx, x, y, outer, inner) {
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const a = -Math.PI / 2 + i * Math.PI / 5;
+        const r = i % 2 === 0 ? outer : inner;
+        const px = x + Math.cos(a) * r;
+        const py = y + Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function playMatureAnimation(herb) {
+      let frame = 0;
+      const maxFrame = 110;
+      if (matureAnimation) cancelAnimationFrame(matureAnimation);
+      function tick() {
+        frame++;
+        const progress = frame / maxFrame;
+        redrawCurrentPlant({ matureGlow: progress });
+        if (frame < maxFrame) {
+          matureAnimation = requestAnimationFrame(tick);
+        } else {
+          matureAnimation = null;
+          redrawCurrentPlant();
+        }
+      }
+      tick();
+    }
+
+    function drawMatureGlow(ctx, width, height, plantData, progress) {
+      ctx.save();
+      const cx = width / 2;
+      const cy = height * 0.42;
+      const radius = 70 + progress * 160;
+      ctx.globalAlpha = Math.max(0, 1 - progress) * 0.75;
+      ctx.strokeStyle = plantData.colors.flower || "#f0c96e";
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = plantData.colors.fruit || "#d8a63f";
+      for (let i = 0; i < 24; i++) {
+        const a = i * Math.PI * 2 / 24 + progress * 3;
+        const r = 30 + progress * 180 + (i % 3) * 8;
+        drawStar(ctx, cx + Math.cos(a) * r, cy + Math.sin(a) * r, 5, 2);
+      }
+      ctx.restore();
+    }
+
+    function drawPlant(ctx, stage, plantData) {
+      const m = getPlantMetrics(ctx, stage);
+      drawCleanShadow(ctx, m);
+
+      if (stage === 0) {
+        drawCleanSeed(ctx, m, plantData);
+        return;
+      }
+
+      if (stage <= 2) {
+        drawCleanSprout(ctx, m, stage, plantData);
+        return;
+      }
+
+      drawCleanStem(ctx, m, stage, plantData);
+      drawCleanLeafGroups(ctx, m, stage, plantData);
+      drawCleanFeature(ctx, m, stage, plantData);
+    }
+
+    function drawCleanShadow(ctx, m) {
+      ctx.save();
+      ctx.fillStyle = "rgba(82, 58, 36, 0.14)";
+      ctx.beginPath();
+      ctx.ellipse(m.baseX, m.baseY + 16, 48 + m.progress * 45, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawCleanSeed(ctx, m, plantData) {
+      ctx.save();
+      const g = ctx.createRadialGradient(m.baseX - 6, m.baseY + 3, 2, m.baseX, m.baseY + 8, 22);
+      g.addColorStop(0, "#d9b16e");
+      g.addColorStop(1, "#8a5a36");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.ellipse(m.baseX, m.baseY + 8, 22, 13, -0.28, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(90, 57, 33, 0.35)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.strokeStyle = plantData.colors.leaf2;
+      ctx.lineWidth = 3;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(m.baseX + 8, m.baseY - 1);
+      ctx.quadraticCurveTo(m.baseX + 12, m.baseY - 10, m.baseX + 4, m.baseY - 16);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawCleanSprout(ctx, m, stage, plantData) {
+      const topY = m.baseY - 44 - stage * 24;
+      ctx.save();
+      ctx.strokeStyle = plantData.colors.stem;
+      ctx.lineWidth = 4 + stage * 0.7;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(m.baseX, m.baseY + 8);
+      ctx.quadraticCurveTo(m.baseX + 8, m.baseY - 26, m.baseX, topY);
+      ctx.stroke();
+      cleanSimpleLeaf(ctx, m.baseX - 4, topY + 5, 25 + stage * 5, Math.PI + 0.35, plantData.colors.leaf);
+      cleanSimpleLeaf(ctx, m.baseX + 4, topY + 4, 25 + stage * 5, -0.35, plantData.colors.leaf2);
+      if (stage === 2) {
+        drawCleanLeaf(ctx, m.baseX, topY - 22, 17, -Math.PI / 2, plantData);
+      }
+      ctx.restore();
+    }
+
+    function drawCleanStem(ctx, m, stage, plantData) {
+      ctx.save();
+      ctx.strokeStyle = plantData.colors.stem;
+      ctx.lineCap = "round";
+      ctx.lineWidth = plantData.growthType === "upright" ? 7 + stage * 0.35 : 5.2 + stage * 0.25;
+
+      if (plantData.growthType === "vine") {
+        ctx.beginPath();
+        ctx.moveTo(m.baseX, m.baseY + 8);
+        ctx.bezierCurveTo(m.baseX - 34, m.baseY - m.plantHeight * 0.32, m.baseX + 38, m.baseY - m.plantHeight * 0.68, m.baseX + 2, m.topY);
+        ctx.stroke();
+        if (stage >= 6) {
+          ctx.lineWidth = 3.6;
+          ctx.beginPath();
+          ctx.moveTo(m.baseX - 28, m.baseY - 4);
+          ctx.bezierCurveTo(m.baseX + 38, m.baseY - 78, m.baseX - 44, m.topY + 92, m.baseX + 42, m.topY + 20);
+          ctx.stroke();
+        }
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(m.baseX, m.baseY + 8);
+        ctx.bezierCurveTo(m.baseX - 14, m.baseY - m.plantHeight * 0.35, m.baseX + 14, m.baseY - m.plantHeight * 0.68, m.baseX, m.topY);
+        ctx.stroke();
+      }
+
+      const branches = Math.min(4, Math.floor(stage / 2) + 1);
+      ctx.lineWidth = 3;
+      for (let i = 0; i < branches; i++) {
+        const y = m.baseY - m.plantHeight * (0.28 + i * 0.16);
+        const side = i % 2 === 0 ? -1 : 1;
+        const len = 34 + stage * 4;
+        ctx.beginPath();
+        ctx.moveTo(m.baseX, y);
+        ctx.quadraticCurveTo(m.baseX + side * len * 0.45, y - 12, m.baseX + side * len, y - 26);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawCleanLeafGroups(ctx, m, stage, plantData) {
+      const leafCount = Math.min(7, 2 + Math.floor(stage * 0.7));
+      for (let i = 0; i < leafCount; i++) {
+        const t = (i + 1) / (leafCount + 1);
+        const side = i % 2 === 0 ? -1 : 1;
+        const y = m.baseY - m.plantHeight * (0.2 + t * 0.65);
+        const vineOffset = plantData.growthType === "vine" ? Math.sin(i * 1.2) * 14 : 0;
+        const x = m.baseX + vineOffset + side * (34 + stage * 3 + (i % 2) * 10);
+        const angle = side < 0 ? Math.PI + 0.12 : -0.12;
+        drawCleanLeaf(ctx, x, y, 15 + stage * 1.9, angle, plantData);
+      }
+
+      if (stage >= 5) {
+        drawCleanLeaf(ctx, m.baseX, m.topY + 8, 20 + stage * 1.8, -Math.PI / 2, plantData);
+      }
+    }
+
+    function drawCleanLeaf(ctx, x, y, size, angle, plantData) {
+      const colors = plantData.colors;
+      if (plantData.leafType === "pinnate") return cleanPinnate(ctx, x, y, size, angle, colors);
+      if (plantData.leafType === "palmateCompound") return cleanPalmateCompound(ctx, x, y, size, angle, colors, 6);
+      if (plantData.leafType === "trifoliate") return cleanTrifoliate(ctx, x, y, size, angle, colors);
+      if (plantData.leafType === "fiveLobed") return cleanFiveLobed(ctx, x, y, size, angle, colors);
+      if (plantData.leafType === "hoofSplit") return cleanHoofSplit(ctx, x, y, size, angle, colors);
+      if (plantData.leafType === "largePalm") return cleanLargeLeaf(ctx, x, y, size * 1.35, angle, colors);
+      return cleanOvate(ctx, x, y, size, angle, colors);
+    }
+
+    function cleanSimpleLeaf(ctx, x, y, size, angle, color) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      const g = ctx.createLinearGradient(0, 0, size * 1.4, 0);
+      g.addColorStop(0, color);
+      g.addColorStop(1, "#b9d88b");
+      ctx.fillStyle = g;
+      ctx.strokeStyle = "rgba(36, 88, 42, 0.3)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.ellipse(size * 0.48, 0, size * 0.82, size * 0.42, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function cleanOvate(ctx, x, y, size, angle, colors) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.fillStyle = colors.leaf;
+      ctx.strokeStyle = "rgba(36, 88, 42, 0.32)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(size * 0.45, -size * 0.78, size * 1.45, -size * 0.55, size * 1.7, 0);
+      ctx.bezierCurveTo(size * 1.28, size * 0.62, size * 0.45, size * 0.55, 0, 0);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function cleanPinnate(ctx, x, y, size, angle, colors) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.strokeStyle = colors.stem;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(size * 2.2, 0);
+      ctx.stroke();
+      for (let i = 0; i < 5; i++) {
+        const px = size * 0.34 + i * size * 0.36;
+        const side = i % 2 === 0 ? -1 : 1;
+        cleanSimpleLeaf(ctx, px, side * 2, size * 0.48, side * 0.8, i % 2 ? colors.leaf2 : colors.leaf);
+      }
+      cleanSimpleLeaf(ctx, size * 2.05, 0, size * 0.42, 0, colors.leaf2);
+      ctx.restore();
+    }
+
+    function cleanPalmateCompound(ctx, x, y, size, angle, colors, count) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      const total = count || 6;
+      for (let i = 0; i < total; i++) {
+        const a = -1.05 + (2.1 / (total - 1)) * i;
+        cleanSimpleLeaf(ctx, Math.cos(a) * size * 0.55, Math.sin(a) * size * 0.55, size * 0.48, a, i % 2 ? colors.leaf : colors.leaf2);
+      }
+      ctx.fillStyle = colors.accent;
+      ctx.beginPath();
+      ctx.arc(0, 0, 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function cleanTrifoliate(ctx, x, y, size, angle, colors) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      cleanSimpleLeaf(ctx, size * 0.35, -size * 0.48, size * 0.58, -0.75, colors.leaf2);
+      cleanSimpleLeaf(ctx, size * 0.72, 0, size * 0.64, 0, colors.leaf);
+      cleanSimpleLeaf(ctx, size * 0.35, size * 0.48, size * 0.58, 0.75, colors.leaf2);
+      ctx.restore();
+    }
+
+    function cleanFiveLobed(ctx, x, y, size, angle, colors) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.fillStyle = colors.leaf;
+      ctx.strokeStyle = "rgba(36, 88, 42, 0.32)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const a = -Math.PI / 2 + i * Math.PI / 5;
+        const r = i % 2 === 0 ? size * 1.05 : size * 0.48;
+        const px = Math.cos(a) * r;
+        const py = Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.quadraticCurveTo(px * 0.88, py * 0.88, px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function cleanHoofSplit(ctx, x, y, size, angle, colors) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.fillStyle = colors.leaf;
+      ctx.strokeStyle = "rgba(36, 88, 42, 0.32)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(size * 0.45, -size * 0.78, size * 1.38, -size * 0.54, size * 1.55, -size * 0.15);
+      ctx.lineTo(size * 1.22, 0);
+      ctx.lineTo(size * 1.58, size * 0.22);
+      ctx.bezierCurveTo(size * 1.18, size * 0.68, size * 0.42, size * 0.54, 0, 0);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function cleanLargeLeaf(ctx, x, y, size, angle, colors) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.fillStyle = colors.leaf;
+      ctx.strokeStyle = "rgba(36, 88, 42, 0.32)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.ellipse(size * 0.48, 0, size * 1.02, size * 0.62, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawCleanFeature(ctx, m, stage, plantData) {
+      if (stage < 6) return;
+      const f = plantData.uniqueFeature;
+      if (f === "hookThorn") cleanHooks(ctx, m, plantData, stage);
+      if (f === "climbingPalmate") cleanTendrils(ctx, m, plantData, stage);
+      if (f === "redAggregateFruit") cleanBark(ctx, m, plantData, stage);
+      if (f === "redSap") cleanSap(ctx, m, plantData, stage);
+      if (f === "purpleButterflyFlower") {
+        cleanTendrils(ctx, m, plantData, stage);
+        if (stage >= 8) cleanButterflyFlowers(ctx, m, plantData);
+      }
+      if (f === "fiveFingerLeaf") drawCleanLeaf(ctx, m.baseX, m.topY + 30, 30, -Math.PI / 2, plantData);
+      if (f === "doubleHook") cleanDoubleHooks(ctx, m, plantData, stage);
+      if (f === "abacusCapsule" && stage >= 8) cleanAbacus(ctx, m, plantData);
+      if (f === "hoofSplitLeaf") cleanTendrils(ctx, m, plantData, stage);
+      if (f === "largeLeafRedFruit" && stage >= 8) cleanRedFruits(ctx, m, plantData);
+      if (f === "redAggregateFruit" && stage >= 8) cleanAggregateFruit(ctx, m, plantData);
+    }
+
+    function cleanHooks(ctx, m, plantData, stage) {
+      ctx.save();
+      ctx.strokeStyle = "#5f3b24";
+      ctx.lineWidth = 3;
+      ctx.lineCap = "round";
+      for (let i = 0; i < (stage >= 8 ? 5 : 3); i++) {
+        const side = i % 2 ? 1 : -1;
+        const y = m.baseY - 48 - i * 34;
+        ctx.beginPath();
+        ctx.moveTo(m.baseX + side * 8, y);
+        ctx.quadraticCurveTo(m.baseX + side * 35, y - 8, m.baseX + side * 22, y - 32);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function cleanTendrils(ctx, m, plantData, stage) {
+      ctx.save();
+      ctx.strokeStyle = plantData.colors.accent;
+      ctx.lineWidth = 2;
+      ctx.lineCap = "round";
+      for (let i = 0; i < (stage >= 8 ? 3 : 2); i++) {
+        const x = m.baseX + (i - 1) * 38;
+        const y = m.topY + 50 + i * 20;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.bezierCurveTo(x + 42, y - 28, x - 24, y - 48, x + 26, y - 68);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function cleanBark(ctx, m, plantData, stage) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(65, 38, 22, 0.65)";
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 5; i++) {
+        const y = m.baseY - 46 - i * 32;
+        ctx.beginPath();
+        ctx.moveTo(m.baseX + (i % 2 ? 8 : -7), y);
+        ctx.lineTo(m.baseX + (i % 2 ? 2 : -2), y - 22);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function cleanSap(ctx, m, plantData, stage) {
+      ctx.save();
+      const x = m.baseX + 19;
+      const y = m.baseY - m.plantHeight * 0.48;
+      ctx.fillStyle = "#efd3b4";
+      ctx.strokeStyle = plantData.colors.stem;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(x, y, 14, 8, -0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      if (stage >= 8) {
+        ctx.fillStyle = "rgba(198, 37, 32, 0.9)";
+        ctx.beginPath();
+        ctx.ellipse(x + 2, y + 20, 5, 16, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function cleanDoubleHooks(ctx, m, plantData, stage) {
+      ctx.save();
+      ctx.strokeStyle = "#5b3b23";
+      ctx.lineWidth = 4;
+      ctx.lineCap = "round";
+      const y = m.baseY - m.plantHeight * 0.55;
+      [-1, 1].forEach(side => {
+        ctx.beginPath();
+        ctx.moveTo(m.baseX + side * 8, y);
+        ctx.quadraticCurveTo(m.baseX + side * 42, y - 18, m.baseX + side * 24, y - 48);
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    function cleanButterflyFlowers(ctx, m, plantData) {
+      ctx.save();
+      [[m.baseX, m.topY + 16], [m.baseX + 44, m.topY + 70]].forEach(([x, y]) => {
+        ctx.fillStyle = plantData.colors.flower;
+        ctx.beginPath();
+        ctx.ellipse(x - 10, y, 16, 9, -0.55, 0, Math.PI * 2);
+        ctx.ellipse(x + 10, y, 16, 9, 0.55, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#5b2875";
+        ctx.beginPath();
+        ctx.arc(x, y + 2, 4, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+
+    function cleanAbacus(ctx, m, plantData) {
+      ctx.save();
+      ctx.fillStyle = plantData.colors.fruit;
+      ctx.strokeStyle = "#8a6429";
+      ctx.lineWidth = 1.6;
+      for (let i = 0; i < 5; i++) {
+        const x = m.baseX - 40 + i * 20;
+        const y = m.topY + 52 + Math.sin(i) * 8;
+        ctx.beginPath();
+        ctx.ellipse(x, y, 12, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function cleanAggregateFruit(ctx, m, plantData) {
+      ctx.save();
+      [[m.baseX - 10, m.topY + 8], [m.baseX + 38, m.topY + 62]].forEach(([cx, cy]) => {
+        for (let i = 0; i < 7; i++) {
+          const a = i * Math.PI * 2 / 7;
+          const r = i ? 11 : 0;
+          ctx.fillStyle = plantData.colors.fruit;
+          ctx.beginPath();
+          ctx.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+      ctx.restore();
+    }
+
+    function cleanRedFruits(ctx, m, plantData) {
+      ctx.save();
+      [[m.baseX - 44, m.topY + 65], [m.baseX + 38, m.topY + 42], [m.baseX + 18, m.topY + 100]].forEach(([x, y]) => {
+        ctx.fillStyle = plantData.colors.fruit;
+        ctx.beginPath();
+        ctx.arc(x, y, 8, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+
+    function drawPlant(ctx, stage, plantData) {
+      const m = getPlantMetrics(ctx, stage);
+      drawBotanicalBase(ctx, m, stage, plantData);
+
+      if (stage === 0) {
+        drawBotanicalSeed(ctx, m, plantData);
+        return;
+      }
+
+      if (stage <= 2) {
+        drawBotanicalSprout(ctx, m, stage, plantData);
+        return;
+      }
+
+      drawBotanicalStem(ctx, m, stage, plantData);
+      drawBotanicalCanopy(ctx, m, stage, plantData);
+      drawBotanicalSignature(ctx, m, stage, plantData);
+    }
+
+    function drawBotanicalBase(ctx, m, stage, plantData) {
+      ctx.save();
+      ctx.fillStyle = "rgba(86, 61, 39, 0.13)";
+      ctx.beginPath();
+      ctx.ellipse(m.baseX, m.baseY + 15, 42 + stage * 7, 11 + stage * 0.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      if (stage <= 3) {
+        ctx.strokeStyle = "rgba(101, 66, 39, 0.22)";
+        ctx.lineWidth = 1.2;
+        for (let i = 0; i < 3; i++) {
+          const side = i % 2 ? 1 : -1;
+          ctx.beginPath();
+          ctx.moveTo(m.baseX, m.baseY + 5);
+          ctx.quadraticCurveTo(m.baseX + side * (12 + i * 9), m.baseY + 16, m.baseX + side * (24 + i * 10), m.baseY + 26 + i * 3);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawBotanicalSeed(ctx, m, plantData) {
+      ctx.save();
+      const g = ctx.createRadialGradient(m.baseX - 7, m.baseY + 1, 2, m.baseX, m.baseY + 8, 24);
+      g.addColorStop(0, "#e8c47c");
+      g.addColorStop(0.65, "#a66e3e");
+      g.addColorStop(1, "#765030");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.ellipse(m.baseX, m.baseY + 8, 22, 13, -0.28, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(72, 45, 28, 0.32)";
+      ctx.lineWidth = 1.3;
+      ctx.stroke();
+      ctx.strokeStyle = plantData.colors.leaf2;
+      ctx.lineWidth = 3.2;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(m.baseX + 9, m.baseY - 1);
+      ctx.quadraticCurveTo(m.baseX + 14, m.baseY - 12, m.baseX + 3, m.baseY - 18);
+      ctx.stroke();
+      drawBotanicalLeaf(ctx, m.baseX + 3, m.baseY - 19, 9, -0.8, plantData, "simple");
+      ctx.restore();
+    }
+
+    function drawBotanicalSprout(ctx, m, stage, plantData) {
+      const topY = m.baseY - 46 - stage * 25;
+      ctx.save();
+      ctx.strokeStyle = plantData.colors.stem;
+      ctx.lineWidth = 4.2 + stage * 0.8;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(m.baseX, m.baseY + 8);
+      ctx.bezierCurveTo(m.baseX - 5, m.baseY - 20, m.baseX + 12, m.baseY - 38, m.baseX, topY);
+      ctx.stroke();
+      drawBotanicalLeaf(ctx, m.baseX - 5, topY + 6, 24 + stage * 4, Math.PI + 0.4, plantData, "simple");
+      drawBotanicalLeaf(ctx, m.baseX + 5, topY + 5, 24 + stage * 4, -0.4, plantData, "simple");
+      if (stage === 2) {
+        drawBotanicalLeaf(ctx, m.baseX - 9, topY - 24, 15, Math.PI + 0.7, plantData);
+        drawBotanicalLeaf(ctx, m.baseX + 10, topY - 24, 15, -0.7, plantData);
+      }
+      ctx.restore();
+    }
+
+    function drawBotanicalStem(ctx, m, stage, plantData) {
+      ctx.save();
+      const isVine = plantData.growthType === "vine";
+      ctx.strokeStyle = plantData.colors.stem;
+      ctx.lineWidth = isVine ? 5.4 + stage * 0.2 : 6.4 + stage * 0.35;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(m.baseX, m.baseY + 8);
+      if (isVine) {
+        ctx.bezierCurveTo(m.baseX - 32, m.baseY - m.plantHeight * 0.28, m.baseX + 34, m.baseY - m.plantHeight * 0.66, m.baseX, m.topY + 4);
+      } else {
+        ctx.bezierCurveTo(m.baseX - 12, m.baseY - m.plantHeight * 0.35, m.baseX + 12, m.baseY - m.plantHeight * 0.68, m.baseX, m.topY + 4);
+      }
+      ctx.stroke();
+
+      if (stage >= 6 && isVine) {
+        ctx.lineWidth = 3.5;
+        ctx.globalAlpha = 0.9;
+        ctx.beginPath();
+        ctx.moveTo(m.baseX - 34, m.baseY - 5);
+        ctx.bezierCurveTo(m.baseX + 44, m.baseY - 70, m.baseX - 50, m.topY + 98, m.baseX + 46, m.topY + 24);
+        ctx.stroke();
+      }
+
+      const branchCount = Math.min(4, 1 + Math.floor(stage / 2));
+      ctx.lineWidth = 3;
+      for (let i = 0; i < branchCount; i++) {
+        const side = i % 2 ? 1 : -1;
+        const y = m.baseY - m.plantHeight * (0.28 + i * 0.16);
+        const len = 34 + stage * 4 + i * 4;
+        ctx.beginPath();
+        ctx.moveTo(m.baseX, y);
+        ctx.quadraticCurveTo(m.baseX + side * len * 0.45, y - 12, m.baseX + side * len, y - 24);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawBotanicalCanopy(ctx, m, stage, plantData) {
+      const groups = Math.min(7, 2 + Math.floor(stage * 0.75));
+      for (let i = 0; i < groups; i++) {
+        const side = i % 2 ? 1 : -1;
+        const band = i / Math.max(1, groups - 1);
+        const y = m.baseY - m.plantHeight * (0.24 + band * 0.58);
+        const x = m.baseX + side * (34 + stage * 4 + (i % 2) * 8);
+        const angle = side < 0 ? Math.PI + 0.15 : -0.15;
+        drawBotanicalLeaf(ctx, x, y - 12, 15 + stage * 2, angle, plantData);
+      }
+      if (stage >= 5) {
+        drawBotanicalLeaf(ctx, m.baseX, m.topY + 16, 20 + stage * 2.2, -Math.PI / 2, plantData);
+      }
+      if (stage >= 7) {
+        drawBotanicalLeaf(ctx, m.baseX - 34, m.topY + 48, 19 + stage * 1.5, Math.PI + 0.35, plantData);
+        drawBotanicalLeaf(ctx, m.baseX + 36, m.topY + 54, 19 + stage * 1.5, -0.35, plantData);
+      }
+    }
+
+    function drawBotanicalLeaf(ctx, x, y, size, angle, plantData, forcedType) {
+      const type = forcedType || plantData.leafType;
+      const colors = plantData.colors;
+      if (type === "pinnate") return botanicalPinnate(ctx, x, y, size, angle, colors);
+      if (type === "palmateCompound") return botanicalPalmate(ctx, x, y, size, angle, colors, 6);
+      if (type === "trifoliate") return botanicalTrifoliate(ctx, x, y, size, angle, colors);
+      if (type === "fiveLobed") return botanicalFiveLobed(ctx, x, y, size, angle, colors);
+      if (type === "hoofSplit") return botanicalHoof(ctx, x, y, size, angle, colors);
+      if (type === "largePalm") return botanicalLargeLeaf(ctx, x, y, size * 1.35, angle, colors);
+      return botanicalOvate(ctx, x, y, size, angle, colors);
+    }
+
+    function botanicalLeafFill(ctx, colors, size) {
+      const g = ctx.createLinearGradient(0, -size * 0.4, size * 1.4, size * 0.3);
+      g.addColorStop(0, colors.leaf);
+      g.addColorStop(0.72, colors.leaf2);
+      g.addColorStop(1, "#d5e7a1");
+      return g;
+    }
+
+    function botanicalOvate(ctx, x, y, size, angle, colors) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.fillStyle = botanicalLeafFill(ctx, colors, size);
+      ctx.strokeStyle = "rgba(38, 91, 43, 0.34)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(size * 0.42, -size * 0.78, size * 1.45, -size * 0.58, size * 1.72, 0);
+      ctx.bezierCurveTo(size * 1.25, size * 0.64, size * 0.42, size * 0.58, 0, 0);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,0.35)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(size * 0.1, 0);
+      ctx.lineTo(size * 1.35, 0);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function botanicalPinnate(ctx, x, y, size, angle, colors) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.strokeStyle = colors.stem;
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(size * 2.35, 0);
+      ctx.stroke();
+      for (let i = 0; i < 7; i++) {
+        const px = size * 0.28 + i * size * 0.29;
+        const side = i % 2 ? 1 : -1;
+        botanicalOvate(ctx, px, side * 1.8, size * 0.34, side * 0.78, colors);
+      }
+      botanicalOvate(ctx, size * 2.18, 0, size * 0.36, 0, colors);
+      ctx.restore();
+    }
+
+    function botanicalPalmate(ctx, x, y, size, angle, colors, count) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      const total = count || 6;
+      for (let i = 0; i < total; i++) {
+        const a = -1.12 + (2.24 / (total - 1)) * i;
+        botanicalOvate(ctx, Math.cos(a) * size * 0.56, Math.sin(a) * size * 0.56, size * 0.42, a, colors);
+      }
+      ctx.fillStyle = colors.accent;
+      ctx.beginPath();
+      ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function botanicalTrifoliate(ctx, x, y, size, angle, colors) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      botanicalOvate(ctx, size * 0.36, -size * 0.5, size * 0.56, -0.76, colors);
+      botanicalOvate(ctx, size * 0.76, 0, size * 0.64, 0, colors);
+      botanicalOvate(ctx, size * 0.36, size * 0.5, size * 0.56, 0.76, colors);
+      ctx.restore();
+    }
+
+    function botanicalFiveLobed(ctx, x, y, size, angle, colors) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.fillStyle = botanicalLeafFill(ctx, colors, size);
+      ctx.strokeStyle = "rgba(38, 91, 43, 0.34)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const a = -Math.PI / 2 + i * Math.PI / 5;
+        const r = i % 2 === 0 ? size * 1.12 : size * 0.48;
+        const px = Math.cos(a) * r;
+        const py = Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function botanicalHoof(ctx, x, y, size, angle, colors) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.fillStyle = botanicalLeafFill(ctx, colors, size);
+      ctx.strokeStyle = "rgba(38, 91, 43, 0.34)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(size * 0.45, -size * 0.78, size * 1.4, -size * 0.55, size * 1.62, -size * 0.12);
+      ctx.lineTo(size * 1.22, 0);
+      ctx.lineTo(size * 1.62, size * 0.24);
+      ctx.bezierCurveTo(size * 1.22, size * 0.68, size * 0.44, size * 0.55, 0, 0);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function botanicalLargeLeaf(ctx, x, y, size, angle, colors) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.fillStyle = botanicalLeafFill(ctx, colors, size);
+      ctx.strokeStyle = "rgba(38, 91, 43, 0.34)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(size * 0.45, 0, size * 0.95, size * 0.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,0.28)";
+      ctx.beginPath();
+      ctx.moveTo(-size * 0.25, 0);
+      ctx.lineTo(size * 1.15, 0);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawBotanicalSignature(ctx, m, stage, plantData) {
+      if (stage < 6) return;
+      const f = plantData.uniqueFeature;
+      if (f === "hookThorn") return botanicalHooks(ctx, m, plantData, stage);
+      if (f === "climbingPalmate") return botanicalTendrils(ctx, m, plantData, stage);
+      if (f === "redAggregateFruit") {
+        botanicalBark(ctx, m, plantData, stage);
+        if (stage >= 8) botanicalBerryCluster(ctx, m, plantData, 2);
+      }
+      if (f === "redSap") {
+        botanicalTrifoliate(ctx, m.baseX + 26, m.topY + 38, 22, -0.35, plantData.colors);
+        return botanicalSap(ctx, m, plantData, stage);
+      }
+      if (f === "purpleButterflyFlower") {
+        botanicalTendrils(ctx, m, plantData, stage);
+        if (stage >= 8) botanicalButterfly(ctx, m, plantData);
+      }
+      if (f === "fiveFingerLeaf") {
+        botanicalFiveLobed(ctx, m.baseX, m.topY + 36, 32, -Math.PI / 2, plantData.colors);
+      }
+      if (f === "doubleHook") return botanicalDoubleHook(ctx, m, plantData, stage);
+      if (f === "abacusCapsule" && stage >= 8) return botanicalAbacus(ctx, m, plantData);
+      if (f === "hoofSplitLeaf") {
+        botanicalTendrils(ctx, m, plantData, stage);
+        botanicalHoof(ctx, m.baseX, m.topY + 36, 30, -Math.PI / 2, plantData.colors);
+      }
+      if (f === "largeLeafRedFruit" && stage >= 8) return botanicalRedFruit(ctx, m, plantData);
+    }
+
+    function botanicalHooks(ctx, m, plantData, stage) {
+      ctx.save();
+      ctx.strokeStyle = "#5f3a23";
+      ctx.lineWidth = 3.2;
+      ctx.lineCap = "round";
+      for (let i = 0; i < (stage >= 8 ? 5 : 3); i++) {
+        const side = i % 2 ? 1 : -1;
+        const y = m.baseY - 46 - i * 32;
+        ctx.beginPath();
+        ctx.moveTo(m.baseX + side * 10, y);
+        ctx.quadraticCurveTo(m.baseX + side * 38, y - 7, m.baseX + side * 23, y - 34);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function botanicalTendrils(ctx, m, plantData, stage) {
+      ctx.save();
+      ctx.strokeStyle = plantData.colors.accent;
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = "round";
+      for (let i = 0; i < (stage >= 8 ? 4 : 2); i++) {
+        const x = m.baseX + (i - 1.5) * 36;
+        const y = m.topY + 52 + i * 16;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.bezierCurveTo(x + 42, y - 28, x - 25, y - 50, x + 28, y - 70);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function botanicalBark(ctx, m, plantData, stage) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(67, 39, 22, 0.7)";
+      ctx.lineWidth = 2.2;
+      for (let i = 0; i < 5; i++) {
+        const y = m.baseY - 44 - i * 28;
+        ctx.beginPath();
+        ctx.moveTo(m.baseX + (i % 2 ? 8 : -8), y);
+        ctx.lineTo(m.baseX + (i % 2 ? 2 : -1), y - 20);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function botanicalSap(ctx, m, plantData, stage) {
+      ctx.save();
+      const x = m.baseX + 18;
+      const y = m.baseY - m.plantHeight * 0.48;
+      ctx.fillStyle = "#efd3b4";
+      ctx.strokeStyle = plantData.colors.stem;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(x, y, 14, 8, -0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      if (stage >= 8) {
+        const g = ctx.createLinearGradient(x, y, x, y + 38);
+        g.addColorStop(0, "#df3a32");
+        g.addColorStop(1, "#8d1619");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.ellipse(x + 2, y + 20, 5.5, 17, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function botanicalDoubleHook(ctx, m, plantData, stage) {
+      ctx.save();
+      ctx.strokeStyle = "#5b3b23";
+      ctx.lineWidth = 4;
+      ctx.lineCap = "round";
+      const y = m.baseY - m.plantHeight * 0.55;
+      [-1, 1].forEach(side => {
+        ctx.beginPath();
+        ctx.moveTo(m.baseX + side * 8, y);
+        ctx.quadraticCurveTo(m.baseX + side * 44, y - 18, m.baseX + side * 24, y - 50);
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    function botanicalButterfly(ctx, m, plantData) {
+      ctx.save();
+      [[m.baseX, m.topY + 18], [m.baseX + 46, m.topY + 72], [m.baseX - 42, m.topY + 82]].forEach(([x, y]) => {
+        const g = ctx.createRadialGradient(x, y, 2, x, y, 22);
+        g.addColorStop(0, "#f1c8ff");
+        g.addColorStop(1, plantData.colors.flower);
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.ellipse(x - 10, y, 16, 9, -0.55, 0, Math.PI * 2);
+        ctx.ellipse(x + 10, y, 16, 9, 0.55, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#5b2875";
+        ctx.beginPath();
+        ctx.arc(x, y + 2, 4, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+
+    function botanicalAbacus(ctx, m, plantData) {
+      ctx.save();
+      ctx.strokeStyle = "#8a6429";
+      ctx.lineWidth = 1.7;
+      for (let i = 0; i < 7; i++) {
+        const x = m.baseX - 54 + i * 18;
+        const y = m.topY + 60 + Math.sin(i * 0.9) * 9;
+        const g = ctx.createRadialGradient(x - 3, y - 2, 2, x, y, 14);
+        g.addColorStop(0, "#ffe08a");
+        g.addColorStop(1, plantData.colors.fruit);
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.ellipse(x, y, 12, 6.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function botanicalBerryCluster(ctx, m, plantData, groups) {
+      ctx.save();
+      const centers = groups > 1 ? [[m.baseX - 12, m.topY + 12], [m.baseX + 42, m.topY + 68]] : [[m.baseX, m.topY + 20]];
+      centers.forEach(([cx, cy]) => {
+        for (let i = 0; i < 9; i++) {
+          const a = i * Math.PI * 2 / 9;
+          const r = i ? 11 : 0;
+          const g = ctx.createRadialGradient(cx + Math.cos(a) * r - 2, cy + Math.sin(a) * r - 2, 1, cx + Math.cos(a) * r, cy + Math.sin(a) * r, 7);
+          g.addColorStop(0, "#ff8a74");
+          g.addColorStop(1, plantData.colors.fruit);
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 5.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+      ctx.restore();
+    }
+
+    function botanicalRedFruit(ctx, m, plantData) {
+      ctx.save();
+      [[m.baseX - 46, m.topY + 68], [m.baseX + 42, m.topY + 44], [m.baseX + 12, m.topY + 112], [m.baseX - 16, m.topY + 28]].forEach(([x, y]) => {
+        const g = ctx.createRadialGradient(x - 3, y - 3, 1, x, y, 11);
+        g.addColorStop(0, "#ff9a86");
+        g.addColorStop(1, plantData.colors.fruit);
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(x, y, 8.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+
+    function drawPlant(ctx, stage, plantData) {
+      const m = getPlantMetrics(ctx, stage);
+      drawDocBasedGround(ctx, m, stage);
+
+      if (stage === 0) {
+        drawDocSeed(ctx, m, plantData);
+        return;
+      }
+
+      if (stage <= 2) {
+        drawDocSprout(ctx, m, stage, plantData);
+        return;
+      }
+
+      drawDocStem(ctx, m, stage, plantData);
+      drawDocFoliage(ctx, m, stage, plantData);
+      drawDocSignature(ctx, m, stage, plantData);
+    }
+
+    function drawDocBasedGround(ctx, m, stage) {
+      ctx.save();
+      ctx.fillStyle = "rgba(78, 54, 33, 0.16)";
+      ctx.beginPath();
+      ctx.ellipse(m.baseX, m.baseY + 15, 44 + stage * 7, 11 + stage * 0.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(124, 84, 48, 0.18)";
+      ctx.lineWidth = 1.2;
+      for (let i = 0; i < Math.min(4, stage + 1); i++) {
+        const side = i % 2 ? 1 : -1;
+        ctx.beginPath();
+        ctx.moveTo(m.baseX, m.baseY + 5);
+        ctx.quadraticCurveTo(m.baseX + side * (16 + i * 10), m.baseY + 17, m.baseX + side * (30 + i * 9), m.baseY + 24 + i * 4);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawDocSeed(ctx, m, plantData) {
+      ctx.save();
+      const g = ctx.createRadialGradient(m.baseX - 7, m.baseY + 2, 2, m.baseX, m.baseY + 8, 24);
+      g.addColorStop(0, "#ecd08b");
+      g.addColorStop(0.66, "#a96d3d");
+      g.addColorStop(1, "#72492d");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.ellipse(m.baseX, m.baseY + 8, 23, 13, -0.24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(79, 48, 29, 0.32)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.strokeStyle = plantData.colors.leaf2;
+      ctx.lineWidth = 3.4;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(m.baseX + 9, m.baseY - 1);
+      ctx.quadraticCurveTo(m.baseX + 14, m.baseY - 12, m.baseX + 3, m.baseY - 18);
+      ctx.stroke();
+      drawDocLeafByHerb(ctx, m.baseX + 3, m.baseY - 18, 8.5, -0.7, plantData);
+      ctx.restore();
+    }
+
+    function drawDocSprout(ctx, m, stage, plantData) {
+      const topY = m.baseY - 45 - stage * 25;
+      ctx.save();
+      ctx.strokeStyle = plantData.colors.stem;
+      ctx.lineWidth = 4.3 + stage * 0.8;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(m.baseX, m.baseY + 8);
+      ctx.bezierCurveTo(m.baseX - 5, m.baseY - 18, m.baseX + 12, m.baseY - 38, m.baseX, topY);
+      ctx.stroke();
+      drawLeafConnector(ctx, m.baseX, topY + 2, m.baseX - 9, topY + 6, plantData.colors.stem, 2.3);
+      drawLeafConnector(ctx, m.baseX, topY + 2, m.baseX + 9, topY + 5, plantData.colors.stem, 2.3);
+      drawDocLeafByHerb(ctx, m.baseX - 9, topY + 6, 13 + stage * 2.6, Math.PI + 0.4, plantData);
+      drawDocLeafByHerb(ctx, m.baseX + 9, topY + 5, 13 + stage * 2.6, -0.4, plantData);
+      if (stage === 2) {
+        drawLeafConnector(ctx, m.baseX, topY - 8, m.baseX - 10, topY - 23, plantData.colors.stem, 2);
+        drawLeafConnector(ctx, m.baseX, topY - 8, m.baseX + 10, topY - 23, plantData.colors.stem, 2);
+        drawDocLeafByHerb(ctx, m.baseX - 10, topY - 23, 12, Math.PI + 0.65, plantData);
+        drawDocLeafByHerb(ctx, m.baseX + 10, topY - 23, 12, -0.65, plantData);
+      }
+      ctx.restore();
+    }
+
+    function drawDocStem(ctx, m, stage, plantData) {
+      const vine = ["rushanhu", "baijiuniu", "dahongzuan", "binlangzuan", "niudali", "shuangouzuan", "jiulongzuan"].includes(plantData.id);
+      const thick = ["dahongzuan", "shanzhuyao", "jingufeng"].includes(plantData.id);
+      ctx.save();
+      ctx.strokeStyle = plantData.colors.stem;
+      ctx.lineCap = "round";
+      ctx.lineWidth = thick ? 8 + stage * 0.38 : vine ? 5.6 + stage * 0.25 : 6.3 + stage * 0.35;
+      ctx.beginPath();
+      ctx.moveTo(m.baseX, m.baseY + 8);
+      if (vine) {
+        ctx.bezierCurveTo(m.baseX - 34, m.baseY - m.plantHeight * 0.3, m.baseX + 36, m.baseY - m.plantHeight * 0.66, m.baseX, m.topY + 5);
+      } else {
+        ctx.bezierCurveTo(m.baseX - 8, m.baseY - m.plantHeight * 0.34, m.baseX + 9, m.baseY - m.plantHeight * 0.68, m.baseX, m.topY + 8);
+      }
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function getDocStemPoint(m, t, plantData) {
+      const vine = ["rushanhu", "baijiuniu", "dahongzuan", "binlangzuan", "niudali", "shuangouzuan", "jiulongzuan"].includes(plantData.id);
+      const p0 = { x: m.baseX, y: m.baseY + 8 };
+      const p1 = vine
+        ? { x: m.baseX - 34, y: m.baseY - m.plantHeight * 0.3 }
+        : { x: m.baseX - 8, y: m.baseY - m.plantHeight * 0.34 };
+      const p2 = vine
+        ? { x: m.baseX + 36, y: m.baseY - m.plantHeight * 0.66 }
+        : { x: m.baseX + 9, y: m.baseY - m.plantHeight * 0.68 };
+      const p3 = vine
+        ? { x: m.baseX, y: m.topY + 5 }
+        : { x: m.baseX, y: m.topY + 8 };
+      const u = 1 - t;
+      return {
+        x: u * u * u * p0.x + 3 * u * u * t * p1.x + 3 * u * t * t * p2.x + t * t * t * p3.x,
+        y: u * u * u * p0.y + 3 * u * u * t * p1.y + 3 * u * t * t * p2.y + t * t * t * p3.y
+      };
+    }
+
+    function drawLeafConnector(ctx, x1, y1, x2, y2, color, width = 3.2) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.quadraticCurveTo((x1 + x2) / 2, Math.min(y1, y2) - 6, x2, y2);
+      ctx.stroke();
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(x1, y1, Math.max(2.6, width * 0.72), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawAttachedDocLeaf(ctx, attach, x, y, size, angle, plantData, width = 3.2) {
+      drawLeafConnector(ctx, attach.x, attach.y, x, y, plantData.colors.stem, width);
+      drawDocLeafByHerb(ctx, x, y, size, angle, plantData);
+    }
+
+    function drawDocFoliage(ctx, m, stage, plantData) {
+      if (plantData.id === "shanzhuyao") {
+        drawTopRosetteLeaves(ctx, m, stage, plantData);
+        return;
+      }
+      const groups = Math.min(8, 2 + Math.floor(stage * 0.75));
+      for (let i = 0; i < groups; i++) {
+        const side = i % 2 ? 1 : -1;
+        const band = i / Math.max(1, groups - 1);
+        const attachT = 0.22 + band * 0.62;
+        const attach = getDocStemPoint(m, attachT, plantData);
+        const reach = 30 + stage * 4 + (i % 2) * 9;
+        const x = attach.x + side * reach;
+        const y = attach.y - 18 - (i % 2) * 5;
+        const angle = side < 0 ? Math.PI + 0.16 : -0.16;
+        drawAttachedDocLeaf(ctx, attach, x, y, 15 + stage * 2, angle, plantData);
+      }
+      if (stage >= 5) {
+        const attach = getDocStemPoint(m, 0.92, plantData);
+        drawAttachedDocLeaf(ctx, attach, m.baseX, m.topY + 16, 20 + stage * 2.2, -Math.PI / 2, plantData, 3.2);
+      }
+      if (stage >= 7) {
+        const leftAttach = getDocStemPoint(m, 0.72, plantData);
+        const rightAttach = getDocStemPoint(m, 0.64, plantData);
+        drawAttachedDocLeaf(ctx, leftAttach, leftAttach.x - 40, leftAttach.y - 20, 18 + stage * 1.4, Math.PI + 0.36, plantData);
+        drawAttachedDocLeaf(ctx, rightAttach, rightAttach.x + 42, rightAttach.y - 22, 18 + stage * 1.4, -0.36, plantData);
+      }
+    }
+
+    function drawDocLeafByHerb(ctx, x, y, size, angle, plantData) {
+      if (plantData.id === "rushanhu") return drawDocPinnate(ctx, x, y, size, angle, plantData.colors, 9);
+      if (plantData.id === "baijiuniu") return drawDocPalmateTail(ctx, x, y, size, angle, plantData.colors, 7);
+      if (plantData.id === "binlangzuan") return drawDocTrifoliateBloodVine(ctx, x, y, size, angle, plantData.colors);
+      if (plantData.id === "wuzhaofeng") return drawDocFiveFinger(ctx, x, y, size, angle, plantData.colors);
+      if (plantData.id === "jiulongzuan") return drawDocHoofLeaf(ctx, x, y, size, angle, plantData.colors);
+      if (plantData.id === "shanzhuyao") return drawDocLargeSerratedLeaf(ctx, x, y, size * 1.4, angle, plantData.colors);
+      if (plantData.id === "jingufeng") return drawDocOblongGrayLeaf(ctx, x, y, size, angle, plantData.colors);
+      return drawDocOvate(ctx, x, y, size, angle, plantData.colors);
+    }
+
+    function docLeafGradient(ctx, colors, size) {
+      const g = ctx.createLinearGradient(0, -size * 0.45, size * 1.5, size * 0.35);
+      g.addColorStop(0, colors.leaf);
+      g.addColorStop(0.72, colors.leaf2);
+      g.addColorStop(1, "#d8eaa4");
+      return g;
+    }
+
+    function drawDocOvate(ctx, x, y, size, angle, colors) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.fillStyle = docLeafGradient(ctx, colors, size);
+      ctx.strokeStyle = "rgba(39, 87, 42, 0.34)";
+      ctx.lineWidth = 1.35;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(size * 0.42, -size * 0.76, size * 1.45, -size * 0.58, size * 1.72, 0);
+      ctx.bezierCurveTo(size * 1.24, size * 0.62, size * 0.42, size * 0.56, 0, 0);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,0.3)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(size * 0.12, 0);
+      ctx.lineTo(size * 1.34, 0);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawDocPinnate(ctx, x, y, size, angle, colors, leaflets) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.strokeStyle = colors.stem;
+      ctx.lineWidth = 2.1;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(size * 2.45, 0);
+      ctx.stroke();
+      for (let i = 0; i < leaflets; i++) {
+        const px = size * 0.22 + i * size * 0.25;
+        const side = i % 2 ? 1 : -1;
+        drawDocOvate(ctx, px, side * 2, size * 0.32, side * 0.78, colors);
+      }
+      drawDocOvate(ctx, size * 2.38, 0, size * 0.35, 0, colors);
+      ctx.restore();
+    }
+
+    function drawDocPalmateTail(ctx, x, y, size, angle, colors, count) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      const total = count || 7;
+      for (let i = 0; i < total; i++) {
+        const a = -1.18 + (2.36 / (total - 1)) * i;
+        const s = i === 0 || i === total - 1 ? size * 0.34 : size * 0.43;
+        drawLongTailLeaflet(ctx, Math.cos(a) * size * 0.58, Math.sin(a) * size * 0.58, s, a, colors);
+      }
+      ctx.fillStyle = colors.accent;
+      ctx.beginPath();
+      ctx.arc(0, 0, 3.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawLongTailLeaflet(ctx, x, y, size, angle, colors) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.fillStyle = docLeafGradient(ctx, colors, size);
+      ctx.strokeStyle = "rgba(39, 87, 42, 0.32)";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(size * 0.36, -size * 0.58, size * 1.16, -size * 0.48, size * 1.35, -size * 0.06);
+      ctx.lineTo(size * 1.72, 0);
+      ctx.lineTo(size * 1.35, size * 0.08);
+      ctx.bezierCurveTo(size * 1.1, size * 0.5, size * 0.35, size * 0.52, 0, 0);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawDocTrifoliateBloodVine(ctx, x, y, size, angle, colors) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.strokeStyle = colors.stem;
+      ctx.lineWidth = 2;
+      ctx.lineCap = "round";
+      const leaflets = [
+        { x: size * 0.46, y: -size * 0.52, s: size * 0.72, a: -0.72 },
+        { x: size * 0.58, y: size * 0.52, s: size * 0.72, a: 0.72 },
+        { x: size * 0.86, y: 0, s: size * 0.5, a: 0 }
+      ];
+      leaflets.forEach(item => {
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(item.x * 0.45, item.y * 0.45, item.x, item.y);
+        ctx.stroke();
+      });
+      leaflets.forEach(item => drawDocOvate(ctx, item.x, item.y, item.s, item.a, colors));
+      ctx.fillStyle = colors.stem;
+      ctx.beginPath();
+      ctx.arc(0, 0, 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawDocFiveFinger(ctx, x, y, size, angle, colors) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.fillStyle = docLeafGradient(ctx, colors, size);
+      ctx.strokeStyle = "rgba(39, 87, 42, 0.34)";
+      ctx.lineWidth = 1.35;
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const a = -Math.PI / 2 + i * Math.PI / 5;
+        const r = i % 2 === 0 ? size * 1.15 : size * 0.46;
+        const px = Math.cos(a) * r;
+        const py = Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawDocHoofLeaf(ctx, x, y, size, angle, colors) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.fillStyle = docLeafGradient(ctx, colors, size);
+      ctx.strokeStyle = "rgba(39, 87, 42, 0.34)";
+      ctx.lineWidth = 1.35;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(size * 0.44, -size * 0.78, size * 1.38, -size * 0.56, size * 1.64, -size * 0.12);
+      ctx.lineTo(size * 1.20, 0);
+      ctx.lineTo(size * 1.64, size * 0.25);
+      ctx.bezierCurveTo(size * 1.20, size * 0.68, size * 0.44, size * 0.56, 0, 0);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawDocLargeSerratedLeaf(ctx, x, y, size, angle, colors) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.fillStyle = docLeafGradient(ctx, colors, size);
+      ctx.strokeStyle = "rgba(39, 87, 42, 0.36)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let i = 0; i <= 18; i++) {
+        const a = (i / 18) * Math.PI * 2;
+        const rX = size * (0.95 + (i % 2) * 0.035);
+        const rY = size * (0.58 + (i % 2) * 0.03);
+        const px = size * 0.42 + Math.cos(a) * rX;
+        const py = Math.sin(a) * rY;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,0.28)";
+      ctx.beginPath();
+      ctx.moveTo(-size * 0.28, 0);
+      ctx.lineTo(size * 1.18, 0);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawDocOblongGrayLeaf(ctx, x, y, size, angle, colors) {
+      const grayColors = { ...colors, leaf: "#6f8f63", leaf2: "#9fb184" };
+      drawDocOvate(ctx, x, y, size * 0.96, angle, grayColors);
+      ctx.save();
+      ctx.fillStyle = "rgba(230, 226, 190, 0.55)";
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.arc(x + (i - 1) * 4, y + (i % 2) * 3, 1.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawTopRosetteLeaves(ctx, m, stage, plantData) {
+      const leafCount = Math.min(7, 3 + Math.floor(stage * 0.55));
+      const attach = getDocStemPoint(m, 0.92, plantData);
+      for (let i = 0; i < leafCount; i++) {
+        const a = -Math.PI / 2 + (i - (leafCount - 1) / 2) * 0.34;
+        const x = attach.x + Math.cos(a) * (24 + stage * 3.5);
+        const y = attach.y + 20 + Math.sin(a) * (18 + stage * 1.4) + Math.sin(i * 0.7) * 5;
+        drawLeafConnector(ctx, attach.x, attach.y, x, y, plantData.colors.stem, 3);
+        drawDocLargeSerratedLeaf(ctx, x, y, 20 + stage * 3.3, a, plantData.colors);
+      }
+      ctx.save();
+      ctx.fillStyle = plantData.colors.stem;
+      ctx.beginPath();
+      ctx.arc(attach.x, attach.y, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawCorkRibbon(ctx, m, plantData) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(129, 80, 42, 0.62)";
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(m.baseX - 8, m.baseY - 22);
+      ctx.bezierCurveTo(m.baseX + 12, m.baseY - 64, m.baseX - 15, m.baseY - 108, m.baseX + 8, m.topY + 28);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawBlockyCork(ctx, m, plantData) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(73, 42, 25, 0.7)";
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 6; i++) {
+        const y = m.baseY - 38 - i * 28;
+        const x = m.baseX + (i % 2 ? 7 : -7);
+        ctx.beginPath();
+        ctx.moveTo(x, y - 19);
+        ctx.lineTo(x + (i % 2 ? -5 : 5), y - 9);
+        ctx.lineTo(x + (i % 2 ? 3 : -3), y + 5);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawTwistedVine(ctx, m, plantData) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(92, 58, 34, 0.48)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(m.baseX + 7, m.baseY - 12);
+      ctx.bezierCurveTo(m.baseX - 16, m.baseY - 70, m.baseX + 21, m.topY + 92, m.baseX - 4, m.topY + 18);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawSquareHairyStem(ctx, m, plantData) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(240, 226, 183, 0.4)";
+      ctx.lineWidth = 1.2;
+      for (let i = 0; i < 5; i++) {
+        const y = m.baseY - 30 - i * 30;
+        ctx.beginPath();
+        ctx.moveTo(m.baseX - 7, y);
+        ctx.lineTo(m.baseX - 15, y - 5);
+        ctx.moveTo(m.baseX + 7, y - 8);
+        ctx.lineTo(m.baseX + 16, y - 14);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawDocTendrils(ctx, m, plantData, stage) {
+      ctx.save();
+      ctx.strokeStyle = plantData.id === "binlangzuan" ? "rgba(92, 58, 34, 0.48)" : plantData.colors.accent;
+      ctx.lineWidth = 2;
+      ctx.lineCap = "round";
+      for (let i = 0; i < 3; i++) {
+        const x = m.baseX + (i - 1) * 38;
+        const y = m.topY + 52 + i * 18;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.bezierCurveTo(x + 44, y - 30, x - 25, y - 48, x + 28, y - 70);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawDocSignature(ctx, m, stage, plantData) {
+      if (stage < 6) return;
+      if (plantData.id === "rushanhu") {
+        if (stage >= 8) drawDocSegmentedFruit(ctx, m, plantData, stage);
+      }
+      if (plantData.id === "baijiuniu" && stage >= 8) drawTwinYellowFruits(ctx, m, plantData, stage);
+      if (plantData.id === "dahongzuan" && stage >= 8) {
+        drawDocAggregateFruit(ctx, m, plantData, stage);
+      }
+      if (plantData.id === "binlangzuan") {
+        if (stage >= 8) {
+          drawDocRedSap(ctx, m, plantData, stage);
+          drawBlueBlackBerries(ctx, m, stage);
+        }
+      }
+      if (plantData.id === "niudali" && stage >= 8) drawDocPurpleButterflyFlowers(ctx, m, plantData, stage);
+      if (plantData.id === "wuzhaofeng") {
+        drawDocFiveFinger(ctx, m.baseX, m.topY + 38, 34, -Math.PI / 2, plantData.colors);
+        if (stage >= 8) drawFiveFingerFruits(ctx, m, plantData, stage);
+      }
+      if (plantData.id === "shuangouzuan") {
+        if (stage >= 8) drawHeadInflorescence(ctx, m, plantData, stage);
+      }
+      if (plantData.id === "jingufeng" && stage >= 8) drawGroovedAbacusFruits(ctx, m, plantData, stage);
+      if (plantData.id === "jiulongzuan") {
+        drawDocHoofLeaf(ctx, m.baseX, m.topY + 38, 32, -Math.PI / 2, plantData.colors);
+        if (stage >= 8) drawWhiteRaceme(ctx, m, stage);
+      }
+      if (plantData.id === "shanzhuyao" && stage >= 8) drawRibbedRedFruits(ctx, m, plantData, stage);
+    }
+
+    function drawDocHooks(ctx, m, stage) {
+      ctx.save();
+      ctx.strokeStyle = "#5b3823";
+      ctx.lineWidth = 3.4;
+      ctx.lineCap = "round";
+      for (let i = 0; i < (stage >= 8 ? 5 : 3); i++) {
+        const side = i % 2 ? 1 : -1;
+        const y = m.baseY - 48 - i * 32;
+        ctx.beginPath();
+        ctx.moveTo(m.baseX + side * 10, y);
+        ctx.quadraticCurveTo(m.baseX + side * 38, y - 8, m.baseX + side * 23, y - 34);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function fruitSurfaceY(m, offset) {
+      return m.topY + Math.max(14, offset - 34);
+    }
+
+    function drawDocSegmentedFruit(ctx, m, plantData, stage) {
+      ctx.save();
+      ctx.fillStyle = "#8d3b2f";
+      const clusters = [[m.baseX - 56, fruitSurfaceY(m, 28)], [m.baseX + 42, fruitSurfaceY(m, 34)]];
+      if (stage === 9) clusters.push([m.baseX - 12, fruitSurfaceY(m, 16)], [m.baseX + 70, fruitSurfaceY(m, 54)], [m.baseX - 78, fruitSurfaceY(m, 58)]);
+      clusters.forEach(([x, y]) => {
+        const segments = stage === 9 ? 5 : 4;
+        for (let i = 0; i < segments; i++) {
+          ctx.beginPath();
+          ctx.ellipse(x + i * 7, y + Math.sin(i) * 4, 5, 7, 0.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+      ctx.restore();
+    }
+
+    function drawTwinYellowFruits(ctx, m, plantData, stage) {
+      ctx.save();
+      const fruits = [[m.baseX - 34, fruitSurfaceY(m, 70)], [m.baseX - 16, fruitSurfaceY(m, 73)], [m.baseX + 38, fruitSurfaceY(m, 92)], [m.baseX + 56, fruitSurfaceY(m, 95)]];
+      if (stage === 9) fruits.push([m.baseX - 54, fruitSurfaceY(m, 102)], [m.baseX - 2, fruitSurfaceY(m, 112)], [m.baseX + 22, fruitSurfaceY(m, 56)], [m.baseX + 72, fruitSurfaceY(m, 122)]);
+      fruits.forEach(([x, y]) => {
+        const g = ctx.createRadialGradient(x - 3, y - 4, 1, x, y, 13);
+        g.addColorStop(0, "#ffe49a");
+        g.addColorStop(1, "#d59d35");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.ellipse(x, y, 8, 14, -0.15, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+
+    function drawDocAggregateFruit(ctx, m, plantData, stage) {
+      ctx.save();
+      const clusters = [[m.baseX - 28, fruitSurfaceY(m, 18)], [m.baseX + 48, fruitSurfaceY(m, 34)]];
+      if (stage === 9) clusters.push([m.baseX - 70, fruitSurfaceY(m, 48)], [m.baseX + 10, fruitSurfaceY(m, 58)], [m.baseX + 76, fruitSurfaceY(m, 56)], [m.baseX - 8, fruitSurfaceY(m, 8)]);
+      clusters.forEach(([cx, cy], clusterIndex) => {
+        const beadCount = stage === 9 ? 21 : 13;
+        for (let i = 0; i < beadCount; i++) {
+          const a = i * Math.PI * 2 / beadCount;
+          const r = i ? 13 + (stage === 9 && clusterIndex > 1 ? 2 : 0) : 0;
+          const g = ctx.createRadialGradient(cx + Math.cos(a) * r - 2, cy + Math.sin(a) * r - 2, 1, cx + Math.cos(a) * r, cy + Math.sin(a) * r, 8);
+          g.addColorStop(0, "#ff8b75");
+          g.addColorStop(1, plantData.colors.fruit);
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 5.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        if (stage === 9) {
+          for (let i = 0; i < 8; i++) {
+            const a = i * Math.PI * 2 / 8 + Math.PI / 8;
+            const r = 7;
+            const x = cx + Math.cos(a) * r;
+            const y = cy + Math.sin(a) * r;
+            const g = ctx.createRadialGradient(x - 2, y - 2, 1, x, y, 7);
+            g.addColorStop(0, "#ffb09d");
+            g.addColorStop(1, "#bf322a");
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(x, y, 5.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      });
+      ctx.restore();
+    }
+
+    function drawDahongzuanRedFlowers(ctx, m, plantData) {
+      ctx.save();
+      const flowers = [[m.baseX - 42, m.topY + 48], [m.baseX + 34, m.topY + 42], [m.baseX + 8, m.topY + 92]];
+      flowers.forEach(([x, y]) => {
+        const g = ctx.createRadialGradient(x, y, 2, x, y, 18);
+        g.addColorStop(0, "#ffd0c5");
+        g.addColorStop(1, "#c9332f");
+        ctx.fillStyle = g;
+        for (let i = 0; i < 5; i++) {
+          const a = -Math.PI / 2 + i * Math.PI * 2 / 5;
+          ctx.beginPath();
+          ctx.ellipse(x + Math.cos(a) * 8, y + Math.sin(a) * 8, 8, 4.8, a, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = "#8f1f1d";
+        ctx.beginPath();
+        ctx.arc(x, y, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+
+    function drawDocRedSap(ctx, m, plantData, stage) {
+      ctx.save();
+      const cuts = [[m.baseX + 18, m.baseY - m.plantHeight * 0.48, -0.2]];
+      if (stage === 9) {
+        cuts.push(
+          [m.baseX - 14, m.baseY - m.plantHeight * 0.58, 0.18],
+          [m.baseX + 30, m.baseY - m.plantHeight * 0.64, -0.35],
+          [m.baseX - 28, m.baseY - m.plantHeight * 0.38, 0.26]
+        );
+      }
+      cuts.forEach(([x, y, angle]) => {
+        ctx.fillStyle = "#efd3b4";
+        ctx.strokeStyle = plantData.colors.stem;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(x, y, 14, 8, angle, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        const g = ctx.createLinearGradient(x, y, x, y + 42);
+        g.addColorStop(0, "#e13b35");
+        g.addColorStop(1, "#8d1619");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.ellipse(x + 2, y + 22, 6, 18, angle * 0.35, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+
+    function drawBlueBlackBerries(ctx, m, stage) {
+      ctx.save();
+      ctx.fillStyle = "#1d314f";
+      const berries = [[m.baseX - 58, fruitSurfaceY(m, 24)], [m.baseX - 36, fruitSurfaceY(m, 42)], [m.baseX - 12, fruitSurfaceY(m, 18)], [m.baseX + 30, fruitSurfaceY(m, 30)], [m.baseX + 54, fruitSurfaceY(m, 46)], [m.baseX + 72, fruitSurfaceY(m, 20)]];
+      if (stage === 9) berries.push([m.baseX - 78, fruitSurfaceY(m, 58)], [m.baseX - 8, fruitSurfaceY(m, 62)], [m.baseX + 22, fruitSurfaceY(m, 56)], [m.baseX + 82, fruitSurfaceY(m, 64)], [m.baseX + 6, fruitSurfaceY(m, 8)], [m.baseX - 42, fruitSurfaceY(m, 12)]);
+      berries.forEach(([x, y]) => {
+        ctx.beginPath();
+        ctx.arc(x, y, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.38)";
+        ctx.beginPath();
+        ctx.arc(x - 2, y - 2, 1.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#1d314f";
+      });
+      ctx.restore();
+    }
+
+    function drawDocPurpleButterflyFlowers(ctx, m, plantData, stage) {
+      ctx.save();
+      const blooms = [[m.baseX - 18, fruitSurfaceY(m, 14)], [m.baseX + 56, fruitSurfaceY(m, 36)], [m.baseX - 62, fruitSurfaceY(m, 44)]];
+      if (stage === 9) blooms.push([m.baseX + 18, fruitSurfaceY(m, 62)], [m.baseX - 82, fruitSurfaceY(m, 68)]);
+      blooms.forEach(([x, y]) => {
+        const g = ctx.createRadialGradient(x, y, 2, x, y, 22);
+        g.addColorStop(0, "#f3c9ff");
+        g.addColorStop(1, plantData.colors.flower);
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.ellipse(x - 10, y, 16, 9, -0.55, 0, Math.PI * 2);
+        ctx.ellipse(x + 10, y, 16, 9, 0.55, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#5c2877";
+        ctx.beginPath();
+        ctx.arc(x, y + 2, 4, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+
+    function drawFiveFingerFruits(ctx, m, plantData, stage) {
+      ctx.save();
+      const fruits = [[m.baseX - 58, fruitSurfaceY(m, 34)], [m.baseX + 48, fruitSurfaceY(m, 38)], [m.baseX - 6, fruitSurfaceY(m, 54)]];
+      if (stage === 9) fruits.push([m.baseX - 78, fruitSurfaceY(m, 60)], [m.baseX - 28, fruitSurfaceY(m, 72)], [m.baseX + 24, fruitSurfaceY(m, 66)], [m.baseX + 76, fruitSurfaceY(m, 58)], [m.baseX + 10, fruitSurfaceY(m, 22)]);
+      fruits.forEach(([x, y], idx) => {
+        const g = ctx.createRadialGradient(x - 2, y - 2, 1, x, y, 8);
+        g.addColorStop(0, "#f3d184");
+        g.addColorStop(1, idx % 2 ? "#8d5a31" : "#a1472f");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(x, y, stage === 9 ? 5.8 : 5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+
+    function drawDocDoubleHooks(ctx, m) {
+      ctx.save();
+      ctx.strokeStyle = "#5b3b23";
+      ctx.lineWidth = 4.2;
+      ctx.lineCap = "round";
+      const y = m.baseY - m.plantHeight * 0.56;
+      [-1, 1].forEach(side => {
+        ctx.beginPath();
+        ctx.moveTo(m.baseX + side * 8, y);
+        ctx.quadraticCurveTo(m.baseX + side * 46, y - 18, m.baseX + side * 24, y - 52);
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    function drawHeadInflorescence(ctx, m, plantData, stage) {
+      ctx.save();
+      ctx.fillStyle = "rgba(236, 206, 132, 0.92)";
+      const heads = [[m.baseX - 58, fruitSurfaceY(m, 24)], [m.baseX + 52, fruitSurfaceY(m, 38)]];
+      if (stage === 9) heads.push([m.baseX - 20, fruitSurfaceY(m, 14)], [m.baseX + 10, fruitSurfaceY(m, 58)], [m.baseX + 78, fruitSurfaceY(m, 62)]);
+      heads.forEach(([x, y]) => {
+        ctx.beginPath();
+        ctx.arc(x, y, 13, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "rgba(154, 101, 45, 0.45)";
+        ctx.beginPath();
+        ctx.arc(x + 3, y + 2, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "rgba(236, 206, 132, 0.92)";
+      });
+      ctx.restore();
+    }
+
+    function drawGroovedAbacusFruits(ctx, m, plantData, stage) {
+      ctx.save();
+      const strands = stage === 9 ? [
+        { startX: m.baseX - 82, startY: fruitSurfaceY(m, 20), dx: 12, dy: 17, count: 5 },
+        { startX: m.baseX - 42, startY: fruitSurfaceY(m, 12), dx: 10, dy: 18, count: 6 },
+        { startX: m.baseX - 4, startY: fruitSurfaceY(m, 24), dx: 8, dy: 17, count: 5 },
+        { startX: m.baseX + 34, startY: fruitSurfaceY(m, 14), dx: 11, dy: 18, count: 6 },
+        { startX: m.baseX + 74, startY: fruitSurfaceY(m, 30), dx: -6, dy: 17, count: 5 }
+      ] : null;
+      const fruits = strands
+        ? strands.flatMap(strand => Array.from({ length: strand.count }, (_, i) => [
+          strand.startX + strand.dx * i,
+          strand.startY + strand.dy * i
+        ]))
+        : Array.from({ length: 7 }, (_, i) => [m.baseX - 54 + i * 18, fruitSurfaceY(m, 64) + Math.sin(i * 0.9) * 9]);
+      if (strands) {
+        ctx.strokeStyle = "rgba(102, 67, 38, 0.46)";
+        ctx.lineWidth = 2;
+        ctx.lineCap = "round";
+        strands.forEach(strand => {
+          ctx.beginPath();
+          ctx.moveTo(strand.startX, strand.startY - 8);
+          ctx.lineTo(strand.startX + strand.dx * (strand.count - 1), strand.startY + strand.dy * (strand.count - 1) + 8);
+          ctx.stroke();
+        });
+      }
+      fruits.forEach(([x, y]) => {
+        const g = ctx.createRadialGradient(x - 3, y - 2, 2, x, y, 14);
+        g.addColorStop(0, "#f4c97a");
+        g.addColorStop(1, "#b3533d");
+        ctx.fillStyle = g;
+        ctx.strokeStyle = "#7c4d2c";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.ellipse(x, y, 12, 6.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(91, 50, 29, 0.55)";
+        for (let gLine = -1; gLine <= 1; gLine++) {
+          ctx.beginPath();
+          ctx.moveTo(x + gLine * 4, y - 5);
+          ctx.lineTo(x + gLine * 4, y + 5);
+          ctx.stroke();
+        }
+      });
+      ctx.restore();
+    }
+
+    function drawWhiteRaceme(ctx, m, stage) {
+      ctx.save();
+      ctx.fillStyle = "rgba(255,255,238,0.95)";
+      const fruits = stage === 9 ? [
+        [m.baseX - 82, fruitSurfaceY(m, 18)], [m.baseX - 56, fruitSurfaceY(m, 44)],
+        [m.baseX - 28, fruitSurfaceY(m, 8)], [m.baseX + 4, fruitSurfaceY(m, 34)],
+        [m.baseX + 34, fruitSurfaceY(m, 12)], [m.baseX + 70, fruitSurfaceY(m, 42)],
+        [m.baseX - 74, fruitSurfaceY(m, 56)], [m.baseX - 10, fruitSurfaceY(m, 52)],
+        [m.baseX + 58, fruitSurfaceY(m, 60)]
+      ] : [
+        [m.baseX - 50, fruitSurfaceY(m, 18)], [m.baseX - 10, fruitSurfaceY(m, 8)],
+        [m.baseX + 40, fruitSurfaceY(m, 24)], [m.baseX - 34, fruitSurfaceY(m, 42)],
+        [m.baseX + 24, fruitSurfaceY(m, 48)]
+      ];
+      fruits.forEach(([x, y], i) => {
+        ctx.beginPath();
+        ctx.ellipse(x, y, 4.6, 7, i % 2 ? -0.22 : 0.24, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+
+    function drawRibbedRedFruits(ctx, m, plantData, stage) {
+      ctx.save();
+      const fruits = stage === 9 ? [
+        [m.baseX - 96, fruitSurfaceY(m, 24)], [m.baseX - 70, fruitSurfaceY(m, 78)],
+        [m.baseX - 46, fruitSurfaceY(m, 6)], [m.baseX - 20, fruitSurfaceY(m, 56)],
+        [m.baseX + 10, fruitSurfaceY(m, 30)], [m.baseX + 38, fruitSurfaceY(m, 86)],
+        [m.baseX + 66, fruitSurfaceY(m, 14)], [m.baseX + 94, fruitSurfaceY(m, 62)],
+        [m.baseX - 4, fruitSurfaceY(m, 106)]
+      ] : [
+        [m.baseX - 72, fruitSurfaceY(m, 28)], [m.baseX + 50, fruitSurfaceY(m, 10)],
+        [m.baseX + 8, fruitSurfaceY(m, 66)], [m.baseX - 30, fruitSurfaceY(m, 2)]
+      ];
+      fruits.forEach(([x, y]) => {
+        const g = ctx.createRadialGradient(x - 3, y - 3, 1, x, y, 11);
+        g.addColorStop(0, "#ff9a86");
+        g.addColorStop(1, plantData.colors.fruit);
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(x, y, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(125, 26, 22, 0.45)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x, y - 6.2);
+        ctx.lineTo(x, y + 6.2);
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    window.addEventListener("resize", () => {
+      if (currentView === "plant") redrawCurrentPlant();
+      if (currentView === "gallery") drawStageGalleryCanvases();
+    });
+
+    document.addEventListener("contextmenu", (e) => {
+      if (e.target && e.target.tagName === "IMG") {
+        e.preventDefault();
+      }
+    });
+    document.addEventListener("dragstart", (e) => {
+      if (e.target && e.target.tagName === "IMG") {
+        e.preventDefault();
+      }
+    });
+
+    renderCatalogPage();
+  </script>
+</body>
+</html>
